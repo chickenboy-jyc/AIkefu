@@ -104,6 +104,7 @@
 | [docs/05-verification.md](docs/05-verification.md) | 验证方法：五次自我证伪与五种校准手段 |
 | [docs/06-handoff.md](docs/06-handoff.md) | 交接设计：转人工不是失败，是路由 |
 | [docs/08-observability.md](docs/08-observability.md) | **工程记录**：441 个 catch 里怎么数出失败、静态闸门为什么只拦两类、token 消耗为什么测不到 |
+| [docs/09-changelog.md](docs/09-changelog.md) | **变更台账**：每项改动的问题、改法、证据、代价、提交号；含"还没做完"清单 |
 
 ---
 
