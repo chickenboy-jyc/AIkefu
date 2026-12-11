@@ -11,7 +11,7 @@
 |---|---|
 | 主路由文件 | `src/routes/ai-guide.js`，31,548 行 |
 | 模块 | `ai-guide/{format,kb,handoff,policy,meta,switch,fails}.js` |
-| 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（28 项）→ `boundary`（26 行）→ `ledger`，当前全过 |
+| 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（33 项）→ `boundary`（26 行）→ `ledger`，当前全过 |
 | 失败留痕覆盖率 | 327 / 461 try-catch 站点 = **70.9%** |
 
 > 2026-12-11 P378 新增 `_p378Gate`：站点 456 → 458、留痕 324 → 325，覆盖率 71.1% → 71.0%。以 `npm run -s ledger` 输出为准。
