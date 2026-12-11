@@ -12,7 +12,7 @@
 | 主路由文件 | `src/routes/ai-guide.js`，31,548 行 |
 | 模块 | `ai-guide/{format,kb,handoff,policy,meta,switch,fails}.js` |
 | 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（28 项）→ `boundary`（26 行）→ `ledger`，当前全过 |
-| 失败留痕覆盖率 | 320 / 452 try-catch 站点 = **70.8%** |
+| 失败留痕覆盖率 | 321 / 453 try-catch 站点 = **70.9%** |
 | 静态闸门 | 拦截 2 类必然抛异常；线上 0 误拦 |
 | 真实流量样本 | 611 条（`src='real'`），其中模型生成 407 条 = 66% |
 | 当日提交 | 19 次（git log --since=2026-12-10 实数为准；P347 = `5eec57c` +76，P348 = `0bf6435` +19，P349 = `89f48d3` +18/−4，P351 = `d5ceca5`） |
@@ -741,3 +741,14 @@ EXIT=1
 **代价**：`branch` 只到"哪一层"，不到"哪条规则"；`goods` 分不清是精确命中还是模糊兜底。token 表没做日聚合，查长周期要自己 `SUM`。
 
 ---
+---
+
+### P365 · 台账里的答复不是客户收到的那句（commit `25dff17`）
+
+**问题**：`ai_chat_logs.reply` 记的是终稿改写**之前**的文本。打点实锤：台账写库发生在 `_p248FinalPass` 之前，出口链后面还有禁语替换、挂卡、`_mediaBesideAsk` 追加。实测「车针怎么买」：客户收到「…下单前对一眼规格。这几款里有老师要找的吗？」，台账里只有前半句，后半句整段没有。
+
+**改法**：出口最后一步（`return _origJson(out)` 之前）按 id 把 `reply` 补成真正发出去的文本，`ai-chat-log.js` 加 `updateReply(id, reply)`（截 2000，`_voiceForStore` 同口径）。台账比出口早写的轮次走 `req.__replyPending`，在写库的 `.then` 里补。
+
+**证据**：「车针怎么买」复测，客户收到的文本与 `ai_chat_logs` 最新行 `reply` 逐字一致（含末尾追加的那句）；`答复回填失败` 计数 0。
+
+**代价**：多一次 UPDATE（每轮最多一条）；`mode`、`products` 张数仍记终稿前的值，没一起回填，只补了答复正文，够归因用。另外 `verify` 里 `price-2 利多卡因多少钱` 偶发一次 `out_of_kb`（单跑边界表 26 行全过），疑为限流抖动，记在这里。
