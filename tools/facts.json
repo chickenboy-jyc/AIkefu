@@ -1,0 +1,20 @@
+{
+  "_comment": "本文件由生产机采集，文档里的 <!--fact:key--> 断言对着这里校验。不要手改数字；数字变了就重新采集，再跑 tools/check-doc-numbers.ps1。",
+  "generated_at": "2026-12-11",
+  "source": "生产机：wc -l / grep 计数 / npm run ledger / 自检日志 合计行 / 边界表 / MySQL 计数",
+  "boundary_rows": 26,
+  "catalog_rows": 18041,
+  "catch": 494,
+  "coverage": 70.9,
+  "fails_lines": 133,
+  "kb_rows": 125731,
+  "lint_lines": 136,
+  "main_lines": 32020,
+  "selfcheck": 33,
+  "short_answer_pct": 37.4,
+  "temp_calls": 7,
+  "temp_values": 7,
+  "traced": 327,
+  "try_sites": 461,
+  "typecheck_lines": 96
+}

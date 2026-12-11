@@ -1,0 +1,19 @@
+name: doc-numbers
+
+# 文档里的数字对着 tools/facts.json 核一遍。
+# 为什么放到 CI：人肉核对两遍错两遍，同一处数字错了三次（见 docs/08 第六节）。
+# 只要有人改了正文数字而没改 facts.json（或反过来），这里就会红。
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验文档数字断言
+        shell: pwsh
+        run: ./tools/check-doc-numbers.ps1 -Verbose

@@ -103,8 +103,12 @@
 | [docs/04-cost.md](docs/04-cost.md) | 成本约束如何反过来决定架构（约 0.005 元/条，单价与口径在内） |
 | [docs/05-verification.md](docs/05-verification.md) | 验证方法：六次自我证伪与五种校准手段，含一次"自检全绿但没修好"的实录 |
 | [docs/06-handoff.md](docs/06-handoff.md) | 交接设计：转人工不是失败，是路由 |
-| [docs/08-observability.md](docs/08-observability.md) | **工程记录**：494 个 catch（写作当时 441）里怎么数出失败、静态闸门为什么只拦两类、token 消耗为什么测不到 |
+| [docs/08-observability.md](docs/08-observability.md) | **工程记录**：494 <!--fact:catch--> 个 catch（写作当时 441）里怎么数出失败、静态闸门为什么只拦两类、token 消耗为什么测不到 |
 | [docs/09-changelog.md](docs/09-changelog.md) | **变更台账**：每项改动的问题、改法、证据、代价、提交号；含"还没做完"清单 |
+
+> **文档里的数字不是手写的。** 关键数字后面藏着 `<!--fact:键名-->` 标记（渲染时不可见），`tools/check-doc-numbers.ps1` 拿它对着 `tools/facts.json`（从生产机采集）核，对不上就非零退出。当前 23 条断言。
+>
+> 做这个东西的直接原因：同一处数字（temperature 取值个数）**被人工核了两遍、错了两次，第三遍还是错**，最后是脚本抓出来的。人眼对数字不可靠，这是结论，不是感慨。
 
 ---
 
