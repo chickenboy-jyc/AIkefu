@@ -9,10 +9,10 @@
 
 | 项 | 值 |
 |---|---|
-| 主路由文件 | `src/routes/ai-guide.js`，32,151 行 <!--fact:main_lines--> |
+| 主路由文件 | `src/routes/ai-guide.js`，32,180 行 <!--fact:main_lines--> |
 | 模块 | `ai-guide/{format,kb,handoff,policy,meta,switch,fails}.js` |
-| 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（36 项 <!--fact:selfcheck-->）→ `boundary`（26 行 <!--fact:boundary_rows-->）→ `ledger`，当前全过 |
-| 失败留痕覆盖率 | 330 <!--fact:traced--> / 464 <!--fact:try_sites--> try-catch 站点 = **71.1%** <!--fact:coverage--> |
+| 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（38 项 <!--fact:selfcheck-->）→ `boundary`（26 行 <!--fact:boundary_rows-->）→ `ledger`，当前全过 |
+| 失败留痕覆盖率 | 331 <!--fact:traced--> / 465 <!--fact:try_sites--> try-catch 站点 = **71.2%** <!--fact:coverage--> |
 | 静态闸门 | 拦截 2 类必然抛异常；线上 0 误拦 |
 | 真实流量样本 | 611 条（`src='real'`），其中模型生成 407 条 = 66% |
 | 当日提交 | 19 次（git log --since=2026-12-10 实数为准；P347 = `5eec57c` +76，P348 = `0bf6435` +19，P349 = `89f48d3` +18/−4，P351 = `d5ceca5`） |
