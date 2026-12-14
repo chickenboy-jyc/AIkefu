@@ -1,8 +1,9 @@
 name: doc-numbers
 
-# 两道闸：
+# 三道闸：
 #   1. 文档里的数字对着 tools/facts.json 核一遍（数字是手写的就会红，见 docs/08 第六节）
 #   2. demo 回放样本的结构与脱敏核一遍（清一色成功案例、漏贴价格都会红）
+#   3. slices/ 里的公开代码切片不许带手机号/IP/密钥/生产域名/价格
 
 on:
   push:
@@ -20,3 +21,6 @@ jobs:
       - name: 校验 demo 回放样本
         shell: pwsh
         run: ./tools/check-demo.ps1 -Verbose
+      - name: 校验公开代码切片
+        shell: pwsh
+        run: ./tools/check-slices.ps1 -Verbose

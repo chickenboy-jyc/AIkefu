@@ -14,6 +14,7 @@
 | 回答不是模型随口编的 | [`demo/index.html`](demo/index.html)　→　**https://chickenboy-jyc.github.io/AIkefu/** | 10 条生产接口原样回放，每条标「走的哪条路」；**故意含 1 条已知缺陷** |
 | 文档里的数字不是手写编的 | [`tools/collect-facts.sh`](tools/collect-facts.sh) | 在生产机跑一遍，14 项与 `tools/facts.json` 逐项对得上（2026-12-14 实跑 14/14） |
 | 文档和代码没漂 | `.github/workflows/` | 每次 push 跑 23 条数字断言 + demo 结构检查 |
+| 想看看代码长什么样 | [`slices/`](slices/) | 272 行框架：总开关(39) / 转人工(100) / 失败留痕(133) / 文案骨架(26)。业务主体 32,184 行不公开 |
 | 它出过错、错在哪 | [`docs/07-rejected.md`](docs/07-rejected.md)、[`docs/09-changelog.md`](docs/09-changelog.md) | 五个被数据否决的方案；四十多条改动的回退记录 |
 
 **在线体验：** https://mmmclaw.com/kf
