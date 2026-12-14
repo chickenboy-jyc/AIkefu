@@ -1454,3 +1454,29 @@ P302 候选二次确认、P302 无实体先反问品类。也就是说 **P376 �
 
 **没做的**：`catch(e302)` 仍然 `/* 不挡答复 */` 静默 —— 这次靠人工翻留痕文件才发现，不是系统报警。
 下一步把 `logs/ai-guide-fails.jsonl` 接进每日摘要（同 tag 出现在当天即报警），否则下一条"一直崩但答复照常"的分支还会躺到下次评审。
+
+---
+
+### P386 · 失败留痕接进每日自检 cron（commit `a2bbab6`）
+
+**起因**：P385 那条 `asstHist is not defined` 一直抛、答复照常出站，靠人工翻留痕文件才发现，累计 93 次。缺的不是日志，是"有人每天看"。
+
+**改法**：
+
+1. 新增 `scripts/kf-fails-digest.js`：读 `logs/ai-guide-fails.jsonl` + 近 8 个 `.gz` 归档，按 tag 聚合，输出条数 / 首末时间 / 错误样例。
+   报警两条纪律：同一 tag 窗口内 **≥10 条**；或错误串命中代码级关键字（`is not defined` / `is not a function` / `Cannot read propert` / `is not iterable`）且 **≥1 条** —— 后者一次也要报，因为它不是数据波动，是代码本身坏。
+   退出码 0/1/2；告警时另写一份 `logs/FAILS-ALERT.md`，避免埋进 cron 日志几百行里。
+2. 接进**既有** cron，不新开定时任务：`10 3 * * *` 那条自检命令后面加 `; node scripts/kf-fails-digest.js --new-only --hours 26`，输出进同一份 `docs/logs/cron-selfcheck.log`。改 crontab 前备份到 `/root/crontab.bak.<时间>`。
+3. 增量靠 `logs/fails-digest-state.json` 记 `last_ts`：cron 用 `--new-only` 只看上次之后的新记录，不会天天重报旧账。
+4. `npm run -s fails` / `npm run -s fails:new` 两个入口，随时手动看。
+
+**它上线十分钟抓到的第二处**：`L23185 top` — `Cannot read properties of null (reading 'reply')`，1 次（12-14 02:05Z）。
+位置在 23697：`const _howtoReturn = /(怎么退|...)/.test(_tR)` 之后用了 `ns.reply`，却没判 `ns` 是否为空。
+后果：客户问「怎么退货」而 `ns` 为空时抛错，被 `catch (e) { F.note('L23185 top', e); /* 判据出错走原 handoff */ }` 吞掉，直接跳回旧 handoff → 弹留言框，正是 P142 要避免的行为。
+改法：`!!ns && ...`。验证：「怎么退货」仍返回五选一菜单（`mode=chat`，不弹留言）。
+
+**验证**：自检 40/40；ledger「台账与代码一致 ✓」；`npm run -s fails:new` 在基线之后返回 0 条、退出码 0；`--hours 1` 仍能看到修复前那 9 条 —— 说明回溯能力在，不是把旧账删了。
+
+**代价**：日报只覆盖 `F.note` 的留痕。132 处只有 `console.error`、没插 `F.note` 的 catch 仍然看不见（P330 记过这个缺口）。要么补插，要么改成解析 pm2 error 日志 —— 这次没做。
+
+**数字**：主路由不变 **32,184** 行；try/catch 466 / 留痕 332 / **71.2%**（本次没加站点）；自检 **40 项**。
