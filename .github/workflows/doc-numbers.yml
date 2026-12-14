@@ -1,8 +1,8 @@
 name: doc-numbers
 
-# 文档里的数字对着 tools/facts.json 核一遍。
-# 为什么放到 CI：人肉核对两遍错两遍，同一处数字错了三次（见 docs/08 第六节）。
-# 只要有人改了正文数字而没改 facts.json（或反过来），这里就会红。
+# 两道闸：
+#   1. 文档里的数字对着 tools/facts.json 核一遍（数字是手写的就会红，见 docs/08 第六节）
+#   2. demo 回放样本的结构与脱敏核一遍（清一色成功案例、漏贴价格都会红）
 
 on:
   push:
@@ -17,3 +17,6 @@ jobs:
       - name: 校验文档数字断言
         shell: pwsh
         run: ./tools/check-doc-numbers.ps1 -Verbose
+      - name: 校验 demo 回放样本
+        shell: pwsh
+        run: ./tools/check-demo.ps1 -Verbose

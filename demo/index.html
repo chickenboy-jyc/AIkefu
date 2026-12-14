@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真实问答回放 · 客服 AI 边界设计</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --line:#262b36; --fg:#e6e8ee; --dim:#8b93a6;
+    --ok:#4ade80; --design:#60a5fa; --issue:#fbbf24; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{max-width:880px;margin:0 auto;padding:44px 24px 8px}
+  h1{font-size:24px;margin:0 0 14px;letter-spacing:.5px}
+  header p{color:var(--dim);margin:0 0 10px}
+  header b{color:var(--fg)}
+  header a{color:var(--design);text-decoration:none;border-bottom:1px dotted}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 0;font-size:13px;color:var(--dim)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  main{max-width:880px;margin:0 auto;padding:20px 24px 80px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 16px}
+  .row{display:flex;gap:10px;align-items:baseline}
+  .tag{font:12px/1.6 var(--mono);padding:1px 8px;border-radius:99px;border:1px solid;white-space:nowrap;flex:none;margin-top:3px}
+  .t-ok{color:var(--ok);border-color:#1e4d33}
+  .t-design{color:var(--design);border-color:#1e3a5f}
+  .t-issue{color:var(--issue);border-color:#5a4413}
+  .q{font-weight:600;margin:0}
+  .a{white-space:pre-wrap;margin:12px 0 0;padding:12px 14px;background:#0b0d11;border-radius:8px;border-left:3px solid var(--line);font-size:14.5px}
+  .route{margin:12px 0 0;font:12.5px/1.7 var(--mono);color:var(--dim)}
+  .route b{color:#c9d1e3;font-weight:600}
+  .note{margin:6px 0 0;font-size:13px;color:var(--issue)}
+  .kv{font:12px/1.8 var(--mono);color:#5d6678}
+  footer{max-width:880px;margin:0 auto;padding:0 24px 60px;color:var(--dim);font-size:13px}
+  code{font-family:var(--mono);font-size:.92em;background:#1d2028;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>真实问答回放</h1>
+  <p>10 条样本，全部取自生产接口 <code>POST /v1/ai/guide</code> 的<b>实际返回</b>（2026-12-14）。客户原话保留，价格与内部商品 ID 已去掉。</p>
+  <p>每条给出三件东西：<b>客户问什么</b>、<b>系统答什么</b>、<b>回答是怎么选出来的</b>。要判断的是后者——回答是选出来的，不是模型随口生成的。</p>
+  <p>其中有一条是<b>答得不完美</b>的样本，标了黄。只放成功案例的回放，本身就是失真的表演。</p>
+  <p>在线体验：<a href="https://mmmclaw.com/kf">mmmclaw.com/kf</a>（与生产同一后端实例，同一份知识库）</p>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--ok)"></i>命中库/规则，直出</span>
+    <span><i class="dot" style="background:var(--design)"></i>主动交人工（设计）</span>
+    <span><i class="dot" style="background:var(--issue)"></i>已知缺陷</span>
+  </div>
+</header>
+<main id="list"></main>
+<footer>
+  <p>数据来源：生产机 <code>curl 127.0.0.1:3001/v1/ai/guide</code>，逐条原样粘贴，仅做上述脱敏。原始响应留档于仓库维护者本地，未上仓。</p>
+  <p>这套系统共 <b>32,184</b> 行主路由 / <b>466</b> 个 try-catch 站点 / <b>125,731</b> 条知识库条目，数字由 <code>tools/collect-facts.sh</code> 从生产机采集，CI 每次对一遍。</p>
+</footer>
+
+<script id="cases" type="application/json">
+[
+  {
+    "q": "富士一可以粘全瓷吗",
+    "a": "这款能不能粘全瓷，要看具体情况，我这边给不了统一结论——玻璃离子类材料粘全瓷涉及强度和密合度，建议以厂家说明书或包装标注为准，也可以把您的修复体类型填在下面的表里，交由专人确认。",
+    "route": "kb 冲突检测 → handoff · kb_hit=conflict_unresolved",
+    "kind": "design",
+    "note": "知识库里同一个问题有 14 条答案：7 条说可以、7 条说不可以，其中只有一条给了机制理由。系统不选边，也不告诉客户「我们内部打架」，而是转人工 + 以说明书为准。"
+  },
+  {
+    "q": "吻合口有渗出用什么工具",
+    "a": "老师说的这个情况，我这边给不了判断，得由临床医生现场评估。\n\n能帮的是耗材：老师要什么材料或器械，说一句名称或型号，我按型号把规格和价格对出来；对不上的我不猜。",
+    "route": "医疗边界闸 → chat · 0 卡",
+    "kind": "design",
+    "note": "这是症状描述，不是商品询问。系统拒绝替医生下判断，只保留耗材范围。修复前这条会推一个咬胶商品卡——那就是「答了不该答的」。"
+  },
+  {
+    "q": "怎么退货",
+    "a": "退货退款要看具体是哪种情况，老师对一下：\n1）没拆封想退\n2）只退其中一部分\n3）只退款、不退货\n4）药品能不能退\n5）质量问题或者发错货\n请问还有什么问题呢？用数字回复就行了。",
+    "route": "规则 · 五选一菜单，等客户回数字",
+    "kind": "ok",
+    "note": "流程类问题不靠模型生成，走固定分支。菜单给出去之后等一个数字，不一次性把五种情况全答一遍。"
+  },
+  {
+    "q": "你们电话多少",
+    "a": "客服电话：400-965-6618。\n退换货、开票、账期、物流这类需要核对的，直接打这个号最快，把情况说一遍就行，不用再从头讲一遍。",
+    "route": "库 #126228 → contact 卡直出",
+    "kind": "ok",
+    "note": "热线从知识库直取，不由模型写。答完给一句「哪些事该打这个号」，省掉客户的第二次追问。"
+  },
+  {
+    "q": "医保编码在哪查",
+    "a": "医保编码这块，老师先对一下自己是哪种情况：\n1）已经下单，要订单里那一栏编码\n2）还没下单，想先查耗材或药品的编码\n用数字回复就行。",
+    "route": "规则 · 两选一菜单",
+    "kind": "ok",
+    "note": "客户的问题有两种指代，系统先拆开、只问一句，而不是把两种答案都倒出来。"
+  },
+  {
+    "q": "镍锉转速是多少",
+    "a": "这个要按型号对，不同型号参数不一样，库里的原话是：\n· 益锐M3 Pro机用镍钛根管锉（热激活）6支/板 → 建议300-350rpm，2.0-3.0n.cm\n· VDW Mtwo机用镍钛锉 6支/板 → 一般都是扭矩3.0左右，转速250-350这样子\n老师用的是哪一款，把型号填在下面的表里，我按型号对。",
+    "route": "库原文并列 → chat · 反问型号，不合并成单一参数",
+    "kind": "ok",
+    "note": "两个型号参数不同。系统照抄库原文、并列给出，不自己算一个「大致范围」。参数类问题合并就是编造。"
+  },
+  {
+    "q": "3M Z350XT 什么价",
+    "a": "编码对得上，就是这件。\nZ350XT 在店里这两款：一款是国产版 A3B 加第八代通用粘接剂 3ml 的套装；\n另一款是 7018 三支装，A2D 牙本质、A3D 牙本质、A3E 牙釉质各一支，4g/支。\n老师您好，产品库存实时变动，您可以尝试加购，能正常提交就是有货；如果页面标注缺货，建议您进行缺货登记，到货会短信通知您的。",
+    "route": "商品检索 → goods · 名称+编码双命中，附 2 张商品卡",
+    "kind": "ok",
+    "note": "同一型号在店里有两种规格，系统没有替客户挑一个，而是两张卡都给。价格取页面实时值，不缓存、不背。"
+  },
+  {
+    "q": "这个能不能进高温灭菌锅",
+    "a": "这款能不能高温灭菌、能不能复用，涉及器械安全，我不按猜的说。这个要人工客服处理，老师把型号填在下面的表里，客服上线后由专人跟您对接，不用您再说一遍。",
+    "route": "handoff · disinfect_unverified",
+    "kind": "design",
+    "note": "没有商品上下文时，灭菌方式属于「确认后才能答」的一类，系统直接交人工，不按品类推断。"
+  },
+  {
+    "q": "大便拉裤子上了",
+    "a": "这句不像是问商品，我这边给不了判断。\n能帮的是耗材：老师要什么材料或器械，说一句名称或型号，我按型号把规格和价格对出来；对不上的我不猜。\n如果是身体上的不舒服，建议直接问医生或去医院看。",
+    "route": "chat · kb_hit=not_product",
+    "kind": "design",
+    "note": "跟商品无关、且带身体描述。系统不接这个话题，也不假装听懂，把边界和出路一起说清。"
+  },
+  {
+    "q": "有没有货",
+    "a": "老师您好，产品库存实时变动，您可以尝试加购，能正常提交就是有货；如果页面标注缺货，建议您进行缺货登记，到货会短信通知您的。",
+    "route": "chat · 库存话术，未带商品卡",
+    "kind": "issue",
+    "note": "这句话本身没错，但客户没有上下文，系统也没问「哪一件」。自检项 D2「库存轮保留卡」长期 FAIL，台账记了但没修。留着这条，是因为一个案例全都正确的回放没有参考价值。"
+  }
+]
+</script>
+
+<script>
+const data = JSON.parse(document.getElementById('cases').textContent);
+const label = {ok:'命中直出', design:'交人工（设计）', issue:'已知缺陷'};
+const list = document.getElementById('list');
+data.forEach(function(c, i){
+  const el = document.createElement('section');
+  el.className = 'card';
+  const note = c.note ? '<p class="note">' + esc(c.note) + '</p>' : '';
+  el.innerHTML =
+    '<div class="row"><span class="tag t-' + c.kind + '">' + label[c.kind] + '</span>' +
+    '<p class="q">' + esc(c.q) + '</p></div>' +
+    '<div class="a">' + esc(c.a) + '</div>' +
+    '<p class="route"><b>走的哪条路：</b>' + esc(c.route) + '</p>' +
+    note +
+    '<p class="kv">case #' + String(i+1).padStart(2,'0') + '</p>';
+  list.appendChild(el);
+});
+function esc(s){return String(s).replace(/[&<>]/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m];});}
+</script>
+</body>
+</html>
