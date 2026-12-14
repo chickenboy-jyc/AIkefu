@@ -1480,3 +1480,24 @@ P302 候选二次确认、P302 无实体先反问品类。也就是说 **P376 �
 **代价**：日报只覆盖 `F.note` 的留痕。132 处只有 `console.error`、没插 `F.note` 的 catch 仍然看不见（P330 记过这个缺口）。要么补插，要么改成解析 pm2 error 日志 —— 这次没做。
 
 **数字**：主路由不变 **32,184** 行；try/catch 466 / 留痕 332 / **71.2%**（本次没加站点）；自检 **40 项**。
+
+---
+
+### P387 · 代码副本从 1 个补成 3 个（纯运维，无代码改动）
+
+**问题**：到 12-14 为止，代码只有一处副本 —— 生产机上那个工作区（`git remote -v` 为空，194 个提交只在本地磁盘）。服务器没了，代码、`.bak`、提交历史一起没。
+
+**做法**（按依赖顺序，每步都能单独验证）：
+
+1. `git bundle create --all` 打到服务器 `/root`，11MB（194 个提交、806 个跟踪文件，压缩后比 151MB 的松散 `.git` 小得多）。
+2. 拉到本机 clone，得到可读的完整仓库；`gh repo create meimm-backend --private` 建私有仓并推 master。
+3. 服务器生成专用 `ed25519` deploy key，加到该仓库（read-write、只授权这一个仓），`~/.ssh/config` 指定 `IdentityFile` + `IdentitiesOnly yes`。
+4. 服务器 `git remote add origin git@github.com:...`，`git push -u origin master`。
+
+**验证**：`local a2bbab6 / remote a2bbab6`，`## master...origin/master` 无差异；`ssh -T git@github.com` 返回 `Hi chickenboy-jyc/meimm-backend! You've successfully authenticated`。
+
+**凭据检查**：`git log --all --diff-filter=A --name-only` 查过，`.env` 从未进过历史。代码里有 21 处 `password = "..."` 形式匹配（多为变量名/测试值），因为仓库是 private 所以接受 —— **但它不能改 public，这是硬约束**。
+
+**`.bak` 为什么不进 git**：`.gitignore` 第 4 行 `*.bak*`，52 个 `src/routes/*.bak_p3xx` 永远推不上去。另打 `tar.gz`（35MB），服务器 `/root` 与本机各留一份。这些 `.bak` 本身是垃圾，备份不等于该留 —— 清理是另一件事，这次没做。
+
+**遗留**：①没有自动推送，靠人手 `git push`，所以远端可能落后于生产；②`docs/logs/*.log` 一直未跟踪，`git status` 长期有噪音；③真出事要从远端恢复，还得重建 `.env`（它不在任何副本里）—— 恢复演练没做过。
