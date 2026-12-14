@@ -1,0 +1,1 @@
+# .sh 必须 LF：Windows 上被 CRLF 化后，在 Linux 上 bash 会报 \r 相关错\n*.sh text eol=lf\n*.ps1 text eol=lf\n*.md text eol=lf\n
