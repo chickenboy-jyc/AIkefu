@@ -163,7 +163,7 @@ const _isSale7 = !/新客|首单|优惠券|改价/.test(q) && /…/.test(q);   /
 
 **这不是自罚，是这套东西的用法**：文档和代码分开放，两边一定会漂。漂了不可怕，怕的是没人去对。这次是靠人对着核，下次应该靠脚本——比如把文档里的数字抽出来做成断言，跑 CI 时对一遍。**这件事 2026-12-11 做了最小版：`tools/check-doc-numbers.ps1` + `tools/facts.json`。**
 
-它怎么工作：文档里关键数字后面藏一个 `<!--fact:键名-->`（GitHub 渲染时不可见），脚本取该行注释之前的最后一个数字，和 `facts.json`（从生产机采集）比，对不上就非零退出。当前 23 条断言全过（2026-12-16 随最新 facts 重新核过）；负向测试（故意把 32,020 改成 31,998）确认会红。
+它怎么工作：文档里关键数字后面藏一个 `<!--fact:键名-->`（GitHub 渲染时不可见），脚本取该行注释之前的最后一个数字，和 `facts.json`（从生产机采集）比，对不上就非零退出。当前 28 条断言全过（2026-12-16 随最新 facts 重新核过）；负向测试（故意把 32,020 改成 31,998）确认会红。
 
 **它抓到的第一个错，是作者自己刚写下的"6 个取值"——实际是 7 个。** 人肉核两遍、脚本一遍，同一处错了三次，这就是为什么这件事不能靠人。
 
@@ -197,6 +197,41 @@ const _isSale7 = !/新客|首单|优惠券|改价/.test(q) && /…/.test(q);   /
 - `lint_lines` 与 `typecheck_lines` 历史上是用不同命令数的（一个数"末行无换行也算"，一个数 `wc -l`）。脚本按原口径分别复刻，所以两边都对得上。口径不统一是真的，统一它要连文档一起改，记在这里，没顺手改。
 
 顺带一句：`demo/index.html` 那 10 条回放里，特意留了一条已知缺陷（「有没有货」不带商品卡，自检项 D2 长期 FAIL）。一个全是正确案例的回放，比没有回放更不可信。
+
+
+## 六·补三、三版本落生产日志与真实会话评测集（2026-12-16）
+
+**问题**：之前排查“模型答偏了”时，手里只有最终展示文本。前几轮确实出现过“模型原始回答正常，客户最终看到的内容却很奇怪”，但模型原始输出、出口处理前的文本都没有落库，只能靠猜。P445/P446 的教训是：**验收对象必须是最终展示文本，但排查必须同时保留中间版本。**
+
+**P447：三版本旁路落库**
+
+| 环节 | 做法 |
+|---|---|
+| 请求隔离 | 新增 `src/utils/kf-trace.js`，用 `AsyncLocalStorage` 按请求保存快照，记录 `model_raw / pre_export / final_reply / model_calls / model_meta` |
+| 版本 A · 模型原始输出 | `src/utils/ai-guide.js` 的 `_chatOnce` 成功返回后调 `kfTrace.noteModel(content,{model,truncated})`，保存最后一次成功模型输出；规则直出时为空 |
+| 版本 B · 出口处理前 | `src/routes/ai-guide.js` 入口 `kfTrace.enterWith()`；外围 `res.json` 包装器在 `_p248FinalPass` 前 `notePreExport` |
+| 版本 C · 最终展示 | 同包装器在 `_origJson(out)` 前 `noteFinal`；`logChat().then` 两处（主路径与 `_aiTrace` 早返路径）补 `updateTrace` 回填，不阻塞响应 |
+| 存储 | `ai_chat_logs` 新增 `model_raw MEDIUMTEXT NULL`、`pre_export MEDIUMTEXT NULL`、`final_reply MEDIUMTEXT NULL`、`trace_model_calls TINYINT UNSIGNED NOT NULL DEFAULT 0`；单字段上限 8000 字 |
+| 安全性 | 全部追踪调用旁路 try/catch，不改业务返回；不参与 `_p445Fixed` 的业务分支判断 |
+
+**4 条实测（`x-test-src: p447test`，id 53325–53328）**
+
+| 问题 | 路径 | model_raw | pre_export → final_reply | 说明 |
+|---|---|---|---|---|
+| 工作时间是什么 | rule / gen0 | NULL | 55 字 → 55 字 | 规则直出，未调用模型 |
+| 这个义齿加工单 不是说可以联系工作人员么 | rule / gen0 | NULL | 99 字 → 98 字 | 有留言卡，响应无 `_p445Fixed` |
+| 韩国植体哪个好 | goods / gen1 | 109 字，原始含价格 `¥399` | 99 字（价格已剥离）→ 127 字 | `trace_model_calls=2`，三版本完整看到改写链 |
+| 3-130987-100000 多少钱 | goods / gen0 | NULL | 82 字 → 161 字 | P444 交易事实层改写 |
+
+**评测集（`eval/`）**
+
+- 从 2026-12-16 生产 `ai_chat_logs WHERE src='real'` 快照（806 条，其中 766 条有问答文本）抽取并去重 **80 条**单轮样本：77 条 `baseline` + 3 条 `known_issue`（P445/P446 修复前的真实故障：id 53300、53205、53206）。
+- 脱敏规则：剔除含账号/开户行/户名/银行卡/身份证的行；手机号、400/800 电话、`¥价格`、商品编码、长数字替换为占位符；只保留日期，不保留时间、客户、IP、UA。
+- `eval/check.mjs` 零依赖：离线校验结构、唯一性、脱敏残留、baseline 断言、known_issue 是否仍复现历史故障；`--live` 可串行回放目标接口（独立 `x-kf-device` + `x-test-src: eval`，不影响 `src='real'`）。
+- CI 增加第 5 道闸 `node eval/check.mjs`。
+- 边界：`recorded_reply` 是历史输出，不是人工金标准；断言只覆盖窄安全/关键场景，不是语义正确率；只评单轮独立问题，多轮上下文仍靠生产页回归脚本；P446 修复后暂无新的真实客户行；脱敏是规则匹配，不是逐条人工审阅。
+
+**仍未做**：公开接口不返回中间版本（只在生产库内可查）；P447 测试行 `p447test` 仍留在库内；真实客户会话语料不直接进公开仓库，只进规则脱敏后的 `eval/cases.jsonl`。
 
 ---
 ## 七、一句话

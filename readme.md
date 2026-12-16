@@ -63,7 +63,7 @@ flowchart LR
 | **P445 内部加工单联系** | 客户三次问“怎么联系”，依次收到客服电话、内部复读话术、答非所问的属性回复 | 电话分支前置，`repeat_guard` 覆盖重复答复，属性分支又拼接 P302 和商品卡；`工单→单号` 全局替换还会改坏“加工单编号” | 业务分支前置到电话分支之前；复读兜底改写；`_p445Fixed` 只让 P429 / P260 / S9 指定条件跳过，响应前删除标记。API 10/10、生产页 14/14、相邻回归 23/23 |
 | **P446 工作时间追问** | 先说“知识库未收录”，同一句后面又给出 `8:00–22:30`，还弹留言卡 | 模型原始输出说“没有已确认资料”，P337 把整句替换成 `HO.unknown()`，而固定兜底文案本身包含工作时间并挂留言卡 | 增加工作时间泛问直答，不截胡商品参数问题；留言卡文案改为“填写问题，留言给工作人员”。验收 8/8 |
 
-在 [交互案例台](https://chickenboy-jyc.github.io/AIkefu/#lab) 可以逐段查看这两个案例的“模型原始输出 / 出口处理前 / 最终展示文本”，以及一个普通商品问价案例和一个保留的已知缺陷案例。没有留档的中间版本会明确标注，**不补写、不伪造**。
+在 [交互案例台](https://chickenboy-jyc.github.io/AIkefu/#lab) 可以逐段查看这两个案例的“模型原始输出 / 出口处理前 / 最终展示文本”，以及一个普通商品问价案例和一个保留的已知缺陷案例。**P447 起生产库 `ai_chat_logs` 已把三版本正式落库**（`model_raw / pre_export / final_reply / trace_model_calls`），但公开接口仍只返回最终文本与卡片；案例台来自接口实采，凡接口未返回的中间版本都明确标注为“未公开留档”，**不补写、不伪造**。
 
 ## 怎么验
 
@@ -71,9 +71,11 @@ flowchart LR
 |---|---|---|
 | 这套东西在跑 | [mmmclaw.com/kf](https://mmmclaw.com/kf) | 直接问一句；与生产同一后端实例、同一份知识库 |
 | 回答不是模型随口编的 | [demo/index.html](demo/index.html) → [Pages](https://chickenboy-jyc.github.io/AIkefu/) | 12 条生产接口原样回放（2026-12-16 实采），每条标“走的哪条路”；**故意保留 2 条已知缺陷** |
-| 三版本排查能看见 | [案例台 · 三版本案例](https://chickenboy-jyc.github.io/AIkefu/#lab) | P445 / P446 / 普通问价 / 已知缺陷；标注每段是实采、规则直出还是未留档 |
+| 三版本排查能看见 | [案例台 · 三版本案例](https://chickenboy-jyc.github.io/AIkefu/#lab) | P445 / P446 / 普通问价 / 已知缺陷；标注每段是实采、规则直出还是未公开留档 |
+| 三版本是否真的落生产日志 | [docs/08-observability.md](docs/08-observability.md) | P447 用 `AsyncLocalStorage` 按请求隔离记录三版本，全部旁路 try/catch；4 条实测覆盖规则直出（model_raw 为空）、商品模型改写链、P444 交易事实层改写 |
+| 真实会话回归基线 | [eval/README.md](eval/README.md) | 80 条脱敏真实会话（77 baseline + 3 known_issue）；`node eval/check.mjs` 离线校验，`--live` 可小批量回放目标接口 |
 | 文档里的数字不是手写编的 | [tools/collect-facts.sh](tools/collect-facts.sh) | 在生产机跑一遍，14 项与 [tools/facts.json](tools/facts.json) 逐项对得上（2026-12-16 实采 14/14） |
-| 文档和代码没漂 | [.github/workflows/](.github/workflows/) | 每次 push 跑数字断言 + demo 结构检查 + 切片脱敏检查 + 技术样本自测（15 条） |
+| 文档和代码没漂 | [.github/workflows/](.github/workflows/) | 每次 push 跑五道闸：数字断言 + demo 结构检查 + 切片脱敏检查 + 技术样本自测（15 条）+ 真实会话评测集（80 条） |
 | 跑一下公开技术样本 | [samples/run-tests.mjs](samples/run-tests.mjs) | 零依赖 `node samples/run-tests.mjs`；签名、话术扫描、转人工口径的机器断言，不调模型不连库 |
 | 想看看代码长什么样 | [slices/](slices/) | 415 行框架：总开关(39) / 转人工(102) / 失败留痕(134) / 文案骨架(39) / 照片签名(62) / 话术扫描(39)。业务主体 34,236 行不公开 |
 | 它出过错、错在哪 | [docs/07-rejected.md](docs/07-rejected.md)、[docs/09-changelog.md](docs/09-changelog.md) | 五个被数据否决的方案；五十多条改动与回退记录 |
@@ -83,8 +85,8 @@ flowchart LR
 ## 我的职责与项目边界
 
 - **我负责什么**：问题定义、边界规则、知识库治理、验收口径、线上故障定位与复测；推动修复落地并确认最终前端展示正确。
-- **不声称什么**：不把 34,236 行主路由说成个人独立全栈作品；不把少量样本包装成全面评测；不为了证明修复有效往生产数据库写无必要测试数据。
-- **不含什么**：主路由、商品词表、真实客户聊天原文、生产凭据和业务分支不在公开仓库；`slices/` 只有 415 行脱敏框架。
+- **不声称什么**：不把 34,236 行主路由说成个人独立全栈作品；不把 80 条单轮样本包装成全面评测；不为了证明修复有效往生产数据库写无必要测试数据。
+- **不含什么**：主路由、商品词表、原始真实客户聊天、生产凭据和业务分支不在公开仓库；`eval/` 只有规则脱敏后的单轮片段，`slices/` 只有 415 行脱敏框架。
 - **未验证的留着**：悬空问题、灰着的判据、做不到的事列在各篇末尾和 [docs/08-observability.md](docs/08-observability.md)。
 - **判断错误留着记录**：[docs/07-rejected.md](docs/07-rejected.md) 里 5 个方案是被数据否掉的，不是设想。
 - **不适用开放域**：结论绑在耗材品类和这份语料上，换场景要重测，数据不可复用。
@@ -102,6 +104,7 @@ flowchart LR
 | [docs/06-handoff.md](docs/06-handoff.md) | 交接设计：转人工不是失败，是路由 |
 | [docs/08-observability.md](docs/08-observability.md) | **工程记录**：557 <!--fact:catch--> 个 catch（写作当时 441）里怎么数出失败、静态闸门为什么只拦两类、token 消耗为什么测不到 |
 | [docs/09-changelog.md](docs/09-changelog.md) | **变更台账**：每项改动的问题、改法、证据、代价、提交号；含“还没做完”清单 |
+| [eval/README.md](eval/README.md) | **真实会话评测集**：80 条脱敏单轮样本、脱敏规则、离线/在线回放方式与断言边界 |
 
 > **文档里的数字不是手写的。** 关键数字后面藏着 `<!--fact:键名-->` 标记（渲染时不可见），`tools/check-doc-numbers.ps1` 拿它对着 `tools/facts.json`（从生产机采集）核，对不上就非零退出，CI 每次跑。
 >

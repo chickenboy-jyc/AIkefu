@@ -14,8 +14,8 @@
 | 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（43 项 <!--fact:selfcheck-->）→ `boundary`（26 行 <!--fact:boundary_rows-->）→ `ledger`，当前全过 |
 | 失败留痕覆盖率 | 367 / 523 try-catch 站点 = **70.2%** ｜ 留痕 **367** <!--fact:traced--> ｜ 站点 **523** <!--fact:try_sites--> ｜ 70.2% <!--fact:coverage--> |
 | 静态闸门 | 拦截 2 类必然抛异常；线上 0 误拦 |
-| 真实流量样本 | 611 条（`src='real'`），其中模型生成 407 条 = 66% |
-| 上游最新提交 | `299df9c`（2026-12-16，P446 工作时间直答 + 留言卡文案） |
+| 真实流量样本 | 806 条（`src='real'`，其中 766 条含问答文本；2026-12-16 导出快照） |
+| 上游最新提交 | `a0af61b`（2026-12-16，P447 三版本排查日志落库；前一条 `299df9c` 为 P446 工作时间直答 + 留言卡文案） |
 
 > 2026-12-11 P378 新增 `_p378Gate`：站点 456 → 458、留痕 324 → 325，覆盖率 71.1% → 71.0%。以 `npm run -s ledger` 输出为准。
 > 2026-12-11 P382 新增两处 try（冲突查询缓存 / 冲突拦截早返回）：站点 459 → 461、留痕 326 → 327，覆盖率 71.0% → 70.9%。以 `npm run -s ledger` 输出为准。
@@ -2245,3 +2245,33 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 **证据**：`node samples/run-tests.mjs` 15/15；`check-doc-numbers.ps1` 28/28；`check-demo.ps1` 12 条 0 问题；`check-slices.ps1` 7 个文件 PASS；Pages 部署后验证 `#lab` 页面可切换。
 
 **边界**：普通问价案例只确认走商品检索直出（未调用模型）；模型参与路径的原始输出仍未在公开接口暴露，页面如实标注“未留档”，列入后续可观测性改进。
+
+
+---
+
+## docs-r5 · 2026-12-16 · P447 三版本生产日志 + 80 条脱敏真实会话评测集
+
+**问题**：前几轮排查只能看最终展示文本，出现过“模型原始输出正常、客户最终看到很奇怪”的情况却拿不出中间版本；同时已有 12 条精选回放、15 条公开断言，但没有一批未挑选的真实会话回归基线。
+
+**改动**
+
+- 生产新增 `src/utils/kf-trace.js`：用 `AsyncLocalStorage` 按请求记录 `model_raw / pre_export / final_reply / model_calls / model_meta`，所有追踪调用旁路 try/catch，不改业务返回；单字段上限 8000 字。
+- `src/utils/ai-guide.js` 的 `_chatOnce` 成功返回后记录最后一次模型原始输出；`src/routes/ai-guide.js` 在请求入口 `enterWith()`，在外围 `res.json` 包装器的 `_p248FinalPass` 前记录版本 B、在 `_origJson(out)` 前记录版本 C；`logChat().then` 主路径与 `_aiTrace` 早返路径各补一次 `updateTrace` 回填，不阻塞响应。
+- `ai_chat_logs` 通过 ALTER 新增 `model_raw MEDIUMTEXT NULL`、`pre_export MEDIUMTEXT NULL`、`final_reply MEDIUMTEXT NULL`、`trace_model_calls TINYINT UNSIGNED NOT NULL DEFAULT 0`；生产文件备份 `.bak_p447`，`node --check` 通过后 `pm2 restart 27 --update-env`；迁移 SQL 落 `src/db/migrations/20261216_ai_chat_logs_trace.sql`，代码已提交并推送 `a0af61b`。
+- 新增 `eval/`：`cases.jsonl` 80 条脱敏真实会话（77 baseline + 3 known_issue：id 53300 / 53205 / 53206），`check.mjs` 零依赖离线校验 + 可选 `--live` 回放，`README.md` 写明来源、脱敏规则和断言边界。
+- CI 增加第 5 道闸 `node eval/check.mjs`；`readme.md`、`demo/index.html`、`docs/08-observability.md` 同步说明“生产库已落三版本，但公开接口仍只返回最终文本与卡片”。
+
+**证据**
+
+- P447 实测 4 条（`x-test-src: p447test`，id 53325–53328）：规则直出 `model_raw=NULL`、pre/final 基本一致；「韩国植体哪个好」model_raw 109 字含 `¥399`，pre_export 99 字价格已剥离，final 127 字，`trace_model_calls=2`；编码问价 pre 82 → final 161（P444 交易事实层改写）；4 条响应均 200、无 `_p445Fixed`。
+- `node eval/check.mjs`：80 条（77/77 baseline 断言通过，3/3 known_issue 复现历史故障，脱敏检查 PASS）；分布 chat=59 / navigate=12 / handoff=8 / answer=1，branch goods=34 / rule=26 / model=17 / buy_fixed=2 / handoff=1，gen0=37 / gen1=43。
+- 生产本机 `--live` 全量回放 80 条：**80/80 PASS，known_issue 3/3 已修复**（报告另存本机项目目录）；过程中发现“对历史每条 baseline 强制断言 recorded.mode”过脆（单句「人工」历史 navigate、当前 chat，语义都为引导留言），已收敛为只对精选 P445/P446 场景断言 mode。
+- 现有校验：`node samples/run-tests.mjs` 15/15、`check-doc-numbers.ps1` 28/28、`check-demo.ps1` 12 条 0 问题、`check-slices.ps1` 7 文件 PASS。
+
+**边界**
+
+- `recorded_reply` 是历史回复，不是人工金标准；断言只覆盖窄安全/关键场景，不代表语义正确率。
+- 只评单轮独立问题；`history` 全空，多轮上下文（指代/追问/重复询问）仍靠生产页回归脚本。
+- P446 修复后暂无新的真实客户行；`known_issue` 用修复前真实行做对照，在线回放通过即可补上这一证据。
+- 脱敏为规则匹配（手机号、400/800 电话、价格、商品编码、长数字、ObjectId），不是逐条人工审阅。
+- 公开接口不返回中间版本，三版本只在生产库内可查；测试行 `p447test` 仍留在库内。
