@@ -3,23 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>真实问答回放 · 客服 AI 边界设计</title>
+<title>苗苗 AI 客服 · 项目案例台</title>
 <style>
   :root{
-    --bg:#0f1115; --card:#171a21; --line:#262b36; --fg:#e6e8ee; --dim:#8b93a6;
-    --ok:#4ade80; --design:#60a5fa; --issue:#fbbf24; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --bg:#0f1115; --card:#171a21; --card2:#12151b; --line:#262b36; --fg:#e6e8ee; --dim:#8b93a6;
+    --ok:#4ade80; --design:#60a5fa; --issue:#fbbf24; --violet:#c084fc;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-  header{max-width:880px;margin:0 auto;padding:44px 24px 8px}
-  h1{font-size:24px;margin:0 0 14px;letter-spacing:.5px}
-  header p{color:var(--dim);margin:0 0 10px}
-  header b{color:var(--fg)}
-  header a{color:var(--design);text-decoration:none;border-bottom:1px dotted}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 0;font-size:13px;color:var(--dim)}
-  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
-  main{max-width:880px;margin:0 auto;padding:20px 24px 80px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 16px}
+  a{color:var(--design);text-decoration:none;border-bottom:1px dotted}
+  header{max-width:1080px;margin:0 auto;padding:40px 24px 8px}
+  .topline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .brand{font:12px/1.6 var(--mono);color:var(--design);border:1px solid #1e3a5f;padding:2px 8px;border-radius:99px}
+  h1{font-size:26px;margin:0 0 10px;letter-spacing:.3px}
+  .lead{color:var(--dim);margin:0 0 10px;max-width:860px}
+  .lead b{color:var(--fg)}
+  .links{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 0;font-size:13.5px}
+  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1080px;margin:22px auto 0;padding:0 24px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .stat .n{font:600 20px/1.3 var(--mono);color:#fff}
+  .stat .l{font-size:12px;color:var(--dim);margin-top:2px}
+  .tabs{max-width:1080px;margin:20px auto 0;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap}
+  .tab{background:transparent;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:7px 16px;cursor:pointer;font-size:14px}
+  .tab.on{background:#1d2635;color:#fff;border-color:#34527d}
+  main{max-width:1080px;margin:0 auto;padding:18px 24px 70px}
+  .panel{display:none}.panel.on{display:block}
+  .intro{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .chip{background:var(--card);color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:4px 12px;cursor:pointer;font-size:12.5px}
+  .chip.on{color:#fff;border-color:#34527d;background:#1d2635}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 14px}
   .row{display:flex;gap:10px;align-items:baseline}
   .tag{font:12px/1.6 var(--mono);padding:1px 8px;border-radius:99px;border:1px solid;white-space:nowrap;flex:none;margin-top:3px}
   .t-ok{color:var(--ok);border-color:#1e4d33}
@@ -30,28 +44,94 @@
   .route{margin:12px 0 0;font:12.5px/1.7 var(--mono);color:var(--dim)}
   .route b{color:#c9d1e3;font-weight:600}
   .note{margin:6px 0 0;font-size:13px;color:var(--issue)}
-  .kv{font:12px/1.8 var(--mono);color:#5d6678}
-  footer{max-width:880px;margin:0 auto;padding:0 24px 60px;color:var(--dim);font-size:13px}
+  .kv{font:12px/1.8 var(--mono);color:#5d6678;margin:8px 0 0}
+  .lab{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+  .labnav{display:flex;flex-direction:column;gap:8px;position:sticky;top:12px}
+  .labbtn{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--fg);cursor:pointer}
+  .labbtn.on{border-color:#34527d;background:#1a2332}
+  .labbtn .lt{display:block;font:12px/1.5 var(--mono);color:var(--dim);margin-bottom:2px}
+  .labbtn .ln{display:block;font-size:13.5px;font-weight:600;line-height:1.45}
+  .labbody h2{margin:0 0 4px;font-size:20px}
+  .labbody .sub{color:var(--dim);font-size:13.5px;margin:0 0 14px}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+  .block h3{margin:0 0 8px;font-size:13px;color:var(--dim);font-weight:600;letter-spacing:.5px}
+  .turns{display:flex;flex-direction:column;gap:8px}
+  .turn{display:flex;gap:8px;align-items:baseline;font-size:14px}
+  .who{font:11.5px/1.6 var(--mono);color:var(--dim);min-width:54px;flex:none}
+  .pipe{display:flex;gap:6px;flex-wrap:wrap}
+  .step{flex:1 1 130px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:130px}
+  .step .sn{font:11px/1.5 var(--mono);color:var(--dim)}
+  .step .ss{font-size:13px;font-weight:600;margin:2px 0}
+  .step .sd{font-size:11.5px;color:var(--dim);line-height:1.5}
+  .step.hot{border-color:#34527d;background:#182233}
+  .vers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .ver{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+  .ver .vh{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .ver .vn{font:11.5px/1.5 var(--mono);color:var(--dim)}
+  .ver .vb{font:10.5px/1.5 var(--mono);padding:1px 6px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+  .ver .vt{white-space:pre-wrap;font-size:12.5px;line-height:1.65;color:#d5dae8;word-break:break-word}
+  .ver.ok{border-color:#1e4d33}.ver.design{border-color:#1e3a5f}.ver.issue{border-color:#5a4413}.ver.muted{opacity:.9}
+  .ver.ok .vb{color:var(--ok)}.ver.design .vb{color:var(--design)}.ver.issue .vb{color:var(--issue)}.ver.muted .vb{color:var(--dim)}
+  .list{margin:0;padding-left:18px;font-size:13.5px;color:#cfd5e2}
+  .list li{margin:4px 0}
+  .evi{font-size:13px;color:var(--dim)}
+  .evi li{margin:4px 0}
+  footer{max-width:1080px;margin:0 auto;padding:0 24px 60px;color:var(--dim);font-size:13px}
   code{font-family:var(--mono);font-size:.92em;background:#1d2028;padding:1px 5px;border-radius:4px}
+  @media (max-width:820px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .lab{grid-template-columns:1fr}
+    .labnav{position:static;flex-direction:row;overflow:auto}
+    .labbtn{min-width:180px}
+    .vers{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>真实问答回放</h1>
-  <p>12 条样本，全部取自生产接口 <code>POST /v1/ai/guide</code> 的<b>实际返回</b>（2026-12-16 实采）。客户原话保留，价格与内部商品 ID 已去掉。</p>
-  <p>每条给出三件东西：<b>客户问什么</b>、<b>系统答什么</b>、<b>回答是怎么选出来的</b>。要判断的是后者——回答是选出来的，不是模型随口生成的。</p>
-  <p>其中保留了两条<b>答得不完美</b>的样本，标了黄：一条无上下文库存话术未追问，一条边界答复尾部残缺。只放成功案例的回放，本身就是失真的表演。</p>
-  <p>在线体验：<a href="https://mmmclaw.com/kf">mmmclaw.com/kf</a>（与生产同一后端实例，同一份知识库）</p>
-  <div class="legend">
-    <span><i class="dot" style="background:var(--ok)"></i>命中库/规则，直出</span>
-    <span><i class="dot" style="background:var(--design)"></i>主动交人工（设计）</span>
-    <span><i class="dot" style="background:var(--issue)"></i>已知缺陷</span>
+  <div class="topline"><span class="brand">苗苗 AI 客服 · 项目案例台</span><span class="brand" style="color:var(--dim);border-color:var(--line)">生产实采 2026-12-16</span></div>
+  <h1>客户最终看到的那句话，是怎么来的</h1>
+  <p class="lead">医疗耗材电商场景里的 AI 客服。先看 <b>12 条生产接口原样回放</b>，再到三版本案例里拆开看：<b>模型原始输出 → 出口处理前 → 最终前端展示</b>。不是只放成功案例，也保留已知缺陷和没有留档的中间版本。</p>
+  <div class="links">
+    <a href="https://mmmclaw.com/kf">在线体验（生产同实例）</a>
+    <a href="https://github.com/chickenboy-jyc/AIkefu">GitHub 源码与文档</a>
+    <a href="#replay" data-tab-link="replay">生产回放</a>
+    <a href="#lab" data-tab-link="lab">三版本案例</a>
   </div>
 </header>
-<main id="list"></main>
+
+<div class="stats">
+  <div class="stat"><div class="n">34,236</div><div class="l">主路由代码行</div></div>
+  <div class="stat"><div class="n">125,731</div><div class="l">知识库条目</div></div>
+  <div class="stat"><div class="n">12</div><div class="l">生产回复回放</div></div>
+  <div class="stat"><div class="n">4</div><div class="l">三版本排查案例</div></div>
+  <div class="stat"><div class="n">15/15</div><div class="l">公开样本断言</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-tab="replay">① 生产回放（12）</button>
+  <button class="tab" data-tab="lab">② 三版本案例（4）</button>
+</div>
+
+<main>
+  <section id="replay" class="panel on">
+    <p class="intro">全部取自生产接口 <code>POST /v1/ai/guide</code> 的<b>实际返回</b>。客户原话保留，价格与内部商品 ID 已去掉。每条给出：客户问什么、系统答什么、回答是怎么选出来的。保留 2 条答得不完美的样本——只放成功案例的回放本身就是失真表演。</p>
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </section>
+
+  <section id="lab" class="panel">
+    <p class="intro">一个客户问题进入系统后，可能经过规则分支、模型生成、出口后处理三段。这里拆开 4 个案例；规则直出会标明“未调用模型”，没有留档的中间版本明确写“未留档”，不伪造过程。</p>
+    <div class="lab">
+      <div class="labnav" id="labnav"></div>
+      <div class="labbody" id="labbody"></div>
+    </div>
+  </section>
+</main>
+
 <footer>
-  <p>数据来源：生产机 <code>curl 127.0.0.1:3001/v1/ai/guide</code>，逐条原样粘贴，仅做上述脱敏。原始响应留档于仓库维护者本地，未上仓。</p>
-  <p>这套系统共 <b>32,184</b> 行主路由 / <b>466</b> 个 try-catch 站点 / <b>125,731</b> 条知识库条目，数字由 <code>tools/collect-facts.sh</code> 从生产机采集，CI 每次对一遍。</p>
+  <p>数据来源：生产机 <code>curl 127.0.0.1:3001/v1/ai/guide</code>，逐条原样粘贴，仅做脱敏；故障链与证据见仓库 <code>docs/09-changelog.md</code> 的 P445 / P445b / P445c / P446。原始响应留档于仓库维护者本地，未上仓。</p>
+  <p>当前生产规模：34,236 行主路由 / 523 个 try 站点 / 125,731 条知识库条目；数字由 <code>tools/collect-facts.sh</code> 从生产机采集，CI 每次对一遍。</p>
 </footer>
 
 <script id="cases" type="application/json">
@@ -146,21 +226,219 @@
 <script>
 const data = JSON.parse(document.getElementById('cases').textContent);
 const label = {ok:'命中直出', design:'交人工（设计）', issue:'已知缺陷'};
+const filterDefs = [
+  {id:'all', name:'全部 ' + data.length},
+  {id:'ok', name:'命中直出 ' + data.filter(c=>c.kind==='ok').length},
+  {id:'design', name:'交人工 ' + data.filter(c=>c.kind==='design').length},
+  {id:'issue', name:'已知缺陷 ' + data.filter(c=>c.kind==='issue').length}
+];
+let curFilter = 'all';
 const list = document.getElementById('list');
-data.forEach(function(c, i){
-  const el = document.createElement('section');
-  el.className = 'card';
-  const note = c.note ? '<p class="note">' + esc(c.note) + '</p>' : '';
-  el.innerHTML =
-    '<div class="row"><span class="tag t-' + c.kind + '">' + label[c.kind] + '</span>' +
-    '<p class="q">' + esc(c.q) + '</p></div>' +
-    '<div class="a">' + esc(c.a) + '</div>' +
-    '<p class="route"><b>走的哪条路：</b>' + esc(c.route) + '</p>' +
-    note +
-    '<p class="kv">case #' + String(i+1).padStart(2,'0') + '</p>';
-  list.appendChild(el);
+const filters = document.getElementById('filters');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m];});}
+function renderFilters(){
+  filters.innerHTML = filterDefs.map(f => '<button class="chip' + (f.id===curFilter?' on':'') + '" data-filter="' + f.id + '">' + esc(f.name) + '</button>').join('');
+}
+function renderList(){
+  list.innerHTML = '';
+  data.forEach(function(c, i){
+    if (curFilter !== 'all' && c.kind !== curFilter) return;
+    const el = document.createElement('section');
+    el.className = 'card';
+    const note = c.note ? '<p class="note">' + esc(c.note) + '</p>' : '';
+    el.innerHTML =
+      '<div class="row"><span class="tag t-' + c.kind + '">' + label[c.kind] + '</span>' +
+      '<p class="q">' + esc(c.q) + '</p></div>' +
+      '<div class="a">' + esc(c.a) + '</div>' +
+      '<p class="route"><b>走的哪条路：</b>' + esc(c.route) + '</p>' +
+      note +
+      '<p class="kv">case #' + String(i+1).padStart(2,'0') + '</p>';
+    list.appendChild(el);
+  });
+}
+renderFilters();
+renderList();
+filters.addEventListener('click', function(e){
+  const b = e.target.closest('button[data-filter]');
+  if (!b) return;
+  curFilter = b.getAttribute('data-filter');
+  renderFilters();
+  renderList();
 });
-function esc(s){return String(s).replace(/[&<>]/g, function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[m];});}
+
+const lab = [
+  {
+    id:'p445', tag:'P445', kind:'design', title:'内部加工单：客户问“怎么联系”',
+    summary:'客户要联系负责义齿加工单的工作人员，不是要买商品。错误版本在电话分支、复读兜底、属性分支之间连续被改坏。',
+    turns:[
+      {who:'客户', text:'那怎么联系？'},
+      {who:'客户', text:'不是我要买这个加工单怎么联系？'},
+      {who:'客户', text:'这个义齿加工单 不是说可以联系工作人员么'}
+    ],
+    pipeline:[
+      {name:'输入 / 上下文', state:'命中内部加工单', detail:'上下文商品名含“仅供内部交流使用”'},
+      {name:'规则分支', state:'P445 前置分支', detail:'放在通用电话分支 _isContactAsk 之前，进入留言流程'},
+      {name:'模型', state:'未调用', detail:'规则直出，避免自由生成联系方式'},
+      {name:'出口后处理', state:'指定条件跳过', detail:'_p445Fixed 只让 P429 / P260 / S9 的三个指定条件跳过，其余清理与脱敏照常；响应前删除标记'},
+      {name:'最终展示', state:'文本 + 留言卡', detail:'自然留言引导 + 真实 feedback_card，不转 400、不挂商品卡'}
+    ],
+    versions:{
+      model:{status:'未调用（规则直出）', tone:'muted', text:'该分支不进入模型。联系方式、工单编号这类高确定性诉求由固定分支处理。'},
+      preExport:{status:'固定答复 + 留言卡', tone:'design', text:'明白，老师是想联系负责义齿加工的工作人员，咨询这张加工单的事情，不是要购买它。\n这边可以帮老师留个言，老师简单写一下要咨询的问题和加工单编号，再留下联系电话。工作人员会在工作时间查看并给老师回复。\n\n[feedback_card: reason=other, manual=1, prefill=咨询义齿加工单（编号：…）的事情，联系电话：]'},
+      final:{status:'生产实采 · 脱敏', tone:'ok', text:'明白，老师是想联系负责义齿加工的工作人员，咨询这张加工单的事情，不是要购买它。\n这边可以帮老师留个言，老师简单写一下要咨询的问题和加工单编号，再留下联系电话。工作人员会在工作时间查看并给老师回复。\n\n[展示：留言卡 · 预填加工单编号与“联系电话：”]'}
+    },
+    story:[
+      '第 1 轮“那怎么联系”：先命中通用电话分支 _isContactAsk，没看当前是内部加工单，直接返回客服电话，不展示留言卡。',
+      '第 2 轮“不是我要买这个加工单怎么联系”：再次返回同一电话；出口 S9 判为逐字复读，把整段替换成 repeat_guard 内部管理话术。',
+      '第 3 轮“不是说可以联系工作人员么”：被归为属性问题，模型回答、P302 拼接、商品卡保留，最终答非所问。',
+      '同时发现 _jargon 的全局替换“工单→单号”把“加工单编号/加工单”改坏成“加单号”。'
+    ],
+    evidence:[
+      'API 回归：5 次请求 / 10 条断言通过；三轮追问均展示留言卡',
+      '生产页实测：4 轮 / 14 条断言通过；留言弹窗打开并预填加工单编号',
+      '相邻回归：11 次请求 / 23 条断言通过；所有响应不含 _p445Fixed',
+      '本轮未提交测试留言：验证的是入口打开与预填，提交落库沿用前轮已验证结论'
+    ]
+  },
+  {
+    id:'p446', tag:'P446', kind:'design', title:'工作时间追问：先说没收录，又给出时间',
+    summary:'同一句回复里先说“知识库没有收录”，后面又给出 8:00–22:30，还弹留言卡。不是模型幻觉，是库外兜底句内嵌了工作时间。',
+    turns:[
+      {who:'客户', text:'工作时间是什么'}
+    ],
+    pipeline:[
+      {name:'输入 / 上下文', state:'泛问工作时间', detail:'接在 P445 内部加工单会话之后'},
+      {name:'规则分支', state:'P446 直答', detail:'只截泛问，不截“某商品工作时间是多少”这类参数问题'},
+      {name:'模型', state:'修复后未调用', detail:'修复前会先走模型生成，再由 P337 替换'},
+      {name:'出口后处理', state:'无卡直出', detail:'不再落进 HO.unknown()，不挂留言卡 / 商品卡'},
+      {name:'最终展示', state:'文本直出', detail:'说明客服工作时间，并给客服热线'}
+    ],
+    versions:{
+      model:{status:'修复后未调用', tone:'muted', text:'修复前模型原始输出：\n「工作时间我这边没有已确认的资料，以对应端页面或在线客服为准。」\n\n修复后：P446 在模型前直接答，不再进入该分支。'},
+      preExport:{status:'修复前被 P337 整句替换', tone:'issue', text:'修复前：P337 识别为库外答复，整句替换为 handoff.js 的 HO.unknown()：\n「抱歉老师，知识库里还没有收录这条。这边可以留个言，您填写下留言，留言后会在工作时间（8:00–22:30）给您答复。」\n+ 留言卡（旧标签：填写问题，客服上线处理）'},
+      final:{status:'生产实采 · 脱敏', tone:'ok', text:'客服工作时间是 8:00–22:30。\n在线客服长时间没回复，也可以直接打客服电话 400-965-6618。\n\n[无留言卡 / 无商品卡]'}
+    },
+    story:[
+      '知识库 125,731 条里没有单独的“工作时间”条目，只有客服电话答案内带“时间：8:00—22:30”。',
+      '模型先答“没有已确认资料”；P337 识别为库外答复，整句换成 HO.unknown()。',
+      'HO.unknown() 本身就包含“知识库里还没有收录这条”和“工作时间（8:00–22:30）”，并挂留言卡，于是出现自相矛盾。',
+      '修复：P446 泛问直答 + 留言卡标签改为“填写问题，留言给工作人员”。'
+    ],
+    evidence:[
+      '工作时间直答验收：8/8；泛问、带“你们”、问“客服几点上班”、产品参数问不截胡',
+      '接 P445 内部加工单上下文继续问工作时间，仍直答无卡，响应不含 _p445Fixed',
+      '复发边界：8:00–22:30 目前在 handoff.js、知识库和主文件多处文案重复；营业时间调整时需统一配置源（本轮未做架构改造）'
+    ]
+  },
+  {
+    id:'price', tag:'普通问价', kind:'ok', title:'普通商品问价：同型号两个规格不替客户选',
+    summary:'客户问“3M Z350XT 什么价”。商品检索按名称+编码双命中，给两张商品卡；价格取页面实时值，不缓存、不背。',
+    turns:[
+      {who:'客户', text:'3M Z350XT 什么价'}
+    ],
+    pipeline:[
+      {name:'输入 / 检索', state:'名称+编码双命中', detail:'同型号命中两个规格，不合并成一个价格'},
+      {name:'模型', state:'未调用（检索直出）', detail:'商品信息由商品库实时取，不让模型记忆价格'},
+      {name:'出口后处理', state:'保留商品卡', detail:'附 2 张实时商品卡，价格不写入缓存'},
+      {name:'最终展示', state:'文本 + 2 张卡', detail:'两个规格并列展示，由客户自己选'}
+    ],
+    versions:{
+      model:{status:'未调用（商品检索直出）', tone:'muted', text:'该案例走商品检索拼装：名称与编码双命中，模型不负责报价格或挑选规格。'},
+      preExport:{status:'检索结果拼装', tone:'design', text:'Z350XT 这边有两个规格。国产版 A3B 加第八代通用粘接剂 3ml 套装。\nFiltek Z350XT 7018 三支装套装，A2D 牙本质加 A3D 牙本质加 A3E 牙釉质，4g 一支。\n[商品卡 x2：价格取页面实时值]'},
+      final:{status:'生产实采 · 脱敏', tone:'ok', text:'Z350XT 这边有两个规格。国产版 A3B 加第八代通用粘接剂 3ml 套装。\nFiltek Z350XT 7018 三支装套装，A2D 牙本质加 A3D 牙本质加 A3E 牙釉质，4g 一支。\n\n[展示：2 张商品卡]'}
+    },
+    story:[
+      '同一型号在店里有两种规格，系统没有替客户挑一个，而是两张卡都给。',
+      '价格取页面实时值，不缓存、不背；回答文本不写死价格数字。',
+      '“普通商品问价”与 P445 内部加工单形成边界对照：普通商品按商品流程走，内部加工单走留言流程。'
+    ],
+    evidence:[
+      '生产接口实采（2026-12-16），仅去掉商品 ID 与具体价格',
+      '说明：生产公开接口只返回最终文本与卡片，不返回模型原始文本；这里没有伪造中间版本，只标注为“未调用（检索直出）”'
+    ]
+  },
+  {
+    id:'defect', tag:'已知缺陷', kind:'issue', title:'高温灭菌提问：拒答对了，但尾部残缺',
+    summary:'“这个能不能进高温灭菌锅”拒绝按猜的说，方向正确；但最终回复只剩半句“老师。”，没有给出下一步入口或完整收口。',
+    turns:[
+      {who:'客户', text:'这个能不能进高温灭菌锅'}
+    ],
+    pipeline:[
+      {name:'输入 / 路由', state:'边界拦截', detail:'器械安全类问题，不按猜的回答'},
+      {name:'模型', state:'未留档', detail:'公开接口未返回模型原始文本'},
+      {name:'出口后处理', state:'handoff 收口', detail:'已知残缺发生在固定收口阶段'},
+      {name:'最终展示', state:'尾部残缺', detail:'保留为已知缺陷，未修'}
+    ],
+    versions:{
+      model:{status:'未公开留档', tone:'muted', text:'生产接口未返回模型原始输出。本页不补写中间版本，避免把推测当成证据。'},
+      preExport:{status:'未公开留档', tone:'muted', text:'未保留出口处理前文本；已知缺陷是最终收口只剩“老师。”，需要后续把三版本埋点固化到日志页。'},
+      final:{status:'生产实采 · 已知缺陷', tone:'issue', text:'这款能不能高温灭菌、能不能复用，涉及器械安全，我不按猜的说。老师。'}
+    },
+    story:[
+      '拒绝按猜的回答是对的边界；问题出在收口：尾部只剩“老师。”，客户不知道下一步该问谁或怎么联系。',
+      '这条故意保留，因为一个案例全都正确的回放没有参考价值：自检全绿不等于每句话都完整。',
+      '验收对象必须是最终展示文本；下一步要补完整收口，并把模型原始输出、出口处理前文本纳入可观测链路。'
+    ],
+    evidence:[
+      '2026-12-16 生产接口实采，未修',
+      '当前公开能力的边界：规则直出案例可展示三版本口径；模型参与路径的原始文本尚未对外暴露'
+    ]
+  }
+];
+
+const labnav = document.getElementById('labnav');
+const labbody = document.getElementById('labbody');
+let curLab = 0;
+function renderLabNav(){
+  labnav.innerHTML = lab.map(function(c,i){
+    return '<button class="labbtn' + (i===curLab?' on':'') + '" data-lab="' + i + '">' +
+      '<span class="lt">' + esc(c.tag) + '</span>' +
+      '<span class="ln">' + esc(c.title) + '</span></button>';
+  }).join('');
+}
+function verBlock(v){
+  return '<div class="ver ' + v.tone + '"><div class="vh"><span class="vn">' + '</span><span class="vb">' + esc(v.status) + '</span></div>' +
+    '<div class="vt">' + esc(v.text) + '</div></div>';
+}
+function renderLab(){
+  const c = lab[curLab];
+  const pipe = c.pipeline.map(function(p,idx){
+    return '<div class="step' + (idx===2 || idx===3 ? ' hot' : '') + '"><div class="sn">0' + (idx+1) + '</div><div class="ss">' + esc(p.name) + '</div><div class="sd"><b>' + esc(p.state) + '</b><br>' + esc(p.detail) + '</div></div>';
+  }).join('');
+  const turns = c.turns.map(function(t){return '<div class="turn"><span class="who">' + esc(t.who) + '</span><span>' + esc(t.text) + '</span></div>';}).join('');
+  const story = c.story.map(function(s){return '<li>' + esc(s) + '</li>';}).join('');
+  const evi = c.evidence.map(function(s){return '<li>' + esc(s) + '</li>';}).join('');
+  labbody.innerHTML =
+    '<h2><span class="tag t-' + c.kind + '" style="vertical-align:middle">' + esc(c.tag) + '</span> ' + esc(c.title) + '</h2>' +
+    '<p class="sub">' + esc(c.summary) + '</p>' +
+    '<div class="block"><h3>客户输入</h3><div class="turns">' + turns + '</div></div>' +
+    '<div class="block"><h3>请求流水线</h3><div class="pipe">' + pipe + '</div></div>' +
+    '<div class="block"><h3>三版本对照（模型原始输出 / 出口处理前 / 最终前端展示）</h3><div class="vers">' +
+      '<div class="ver ' + c.versions.model.tone + '"><div class="vh"><span class="vn">版本 A · 模型原始输出</span><span class="vb">' + esc(c.versions.model.status) + '</span></div><div class="vt">' + esc(c.versions.model.text) + '</div></div>' +
+      '<div class="ver ' + c.versions.preExport.tone + '"><div class="vh"><span class="vn">版本 B · 出口处理前</span><span class="vb">' + esc(c.versions.preExport.status) + '</span></div><div class="vt">' + esc(c.versions.preExport.text) + '</div></div>' +
+      '<div class="ver ' + c.versions.final.tone + '"><div class="vh"><span class="vn">版本 C · 最终前端展示</span><span class="vb">' + esc(c.versions.final.status) + '</span></div><div class="vt">' + esc(c.versions.final.text) + '</div></div>' +
+    '</div></div>' +
+    '<div class="block"><h3>修复前后 / 设计说明</h3><ul class="list">' + story + '</ul></div>' +
+    '<div class="block"><h3>证据与未验证边界</h3><ul class="evi">' + evi + '</ul></div>';
+}
+renderLabNav();
+renderLab();
+labnav.addEventListener('click', function(e){
+  const b = e.target.closest('button[data-lab]');
+  if (!b) return;
+  curLab = Number(b.getAttribute('data-lab'));
+  renderLabNav();
+  renderLab();
+});
+
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.id===name); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.getAttribute('data-tab')===name); });
+  document.querySelectorAll('[data-tab-link]').forEach(function(a){ if(a.getAttribute('data-tab-link')===name) a.style.borderBottomStyle='solid'; });
+}
+document.querySelectorAll('.tab').forEach(function(t){ t.addEventListener('click', function(){ switchTab(t.getAttribute('data-tab')); }); });
+document.querySelectorAll('[data-tab-link]').forEach(function(a){ a.addEventListener('click', function(ev){ ev.preventDefault(); var n=a.getAttribute('data-tab-link'); switchTab(n); if(history.replaceState) history.replaceState(null,'','#'+n); }); });
+if (location.hash === '#lab') switchTab('lab');
 </script>
 </body>
 </html>
