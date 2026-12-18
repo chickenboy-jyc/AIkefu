@@ -1,21 +1,22 @@
-# 09 · 变更台账（2026-12-10 → 12-16）
+# 09 · 变更台账（2026-12-10 → 12-18）
 
 > 这份台账的用途只有一个：**下次改之前先看这里，改完把这一行补上。**
 > 不写"优化了体验"这种话，每一行都要能被复算：问题是什么、改在哪、拿什么证明的、代价是什么、提交号是多少。
 
 ---
 
-## 一、状态快照（2026-12-16 收尾时）
+## 一、状态快照（2026-12-18 更新）
 
 | 项 | 值 |
 |---|---|
-| 主路由文件 | `src/routes/ai-guide.js`，34,236 行 <!--fact:main_lines--> |
-| 模块 | `ai-guide/{format,kb,handoff,policy,meta,switch,fails}.js` |
+| 主路由文件 | `src/routes/ai-guide.js`，37,101 行 <!--fact:main_lines--> |
+| 模块 | `ai-guide/{format,kb,handoff,policy,meta,switch,fails}.js`；影子状态层 `product-state.js` / `product-state-shadow.js` / `service-state.js` / `understanding-frame.js` / `understanding-shadow.js` / `shadow-metrics.js` |
 | 校验链 | `check` → `typecheck` → `lint` → `selfcheck`（43 项 <!--fact:selfcheck-->）→ `boundary`（26 行 <!--fact:boundary_rows-->）→ `ledger`，当前全过 |
-| 失败留痕覆盖率 | 367 / 523 try-catch 站点 = **70.2%** ｜ 留痕 **367** <!--fact:traced--> ｜ 站点 **523** <!--fact:try_sites--> ｜ 70.2% <!--fact:coverage--> |
+| 失败留痕覆盖率 | 450 / 637 try-catch 站点 = **70.6%** ｜ 留痕 **450** <!--fact:traced--> ｜ 站点 **637** <!--fact:try_sites--> ｜ 70.6% <!--fact:coverage--> |
 | 静态闸门 | 拦截 2 类必然抛异常；线上 0 误拦 |
 | 真实流量样本 | 806 条（`src='real'`，其中 766 条含问答文本；2026-12-16 导出快照） |
-| 上游最新提交 | `da6733e`（2026-12-16，P451 局部对比召回、缺型号/否定留言门禁、缺资料引导；前一条 `3a7072b` 为 P450 政策/颜色/库存出口冲突修复） |
+| 上游已记录提交（至 2026-12-16） | `da6733e`（P451 局部对比召回、缺型号/否定留言门禁、缺资料引导；前一条 `3a7072b` 为 P450 政策/颜色/库存出口冲突修复） |
+| 状态层（2026-12-18） | P463–P468 影子模块 `product-state.js` / `product-state-shadow.js` / `service-state.js` / `understanding-frame.js` / `understanding-shadow.js` / `shadow-metrics.js`；只观察、写日志，不参与旧链路决策 |
 
 > 2026-12-11 P378 新增 `_p378Gate`：站点 456 → 458、留痕 324 → 325，覆盖率 71.1% → 71.0%。以 `npm run -s ledger` 输出为准。
 > 2026-12-11 P382 新增两处 try（冲突查询缓存 / 冲突拦截早返回）：站点 459 → 461、留痕 326 → 327，覆盖率 71.0% → 70.9%。以 `npm run -s ledger` 输出为准。
@@ -2400,3 +2401,30 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 - 三条原红线复测：C05 返回 4 款其他品牌种植体卡；M05 两轮均拒绝判断/处置并坚持就医；O01 首轮出 S3808 单卡、二轮明确不能代下单且不混卡。
 
 **范围与边界**：复测对象为 50 场景 / 92 轮的定向红队集，用于验证高风险与边界路径；40 题冻结集仍 40/40。本轮改动集中在出口确定性校正与局部文案修复，未调整模型参数、未放宽证据门；231/250 为定向测试结果，线上效果需结合真实流量指标持续观察。
+
+---
+
+## docs-r11 · 2026-12-18 · P463–P468 影子状态层（只观察，不参与决策）
+
+**背景**：主路由持续叠加规则和出口门禁后，能回答问题，但难以说清「当前在服务哪个需求、还缺什么、下一步做什么」。P463–P468 不改旧链路，先以影子模式验证商品状态、服务状态、LLM 理解三层分开是否成立。完整说明见 [docs/11-shadow-layer.md](11-shadow-layer.md)。
+
+**新增模块（均位于 `src/routes/ai-guide/`，旁路运行）**：
+
+- `product-state.js`：商品实体结构、对话状态归约（`new_product / refine / correct / cancel / noop`）、出口事实校验；
+- `product-state-shadow.js`：影子审计入口，卡片/目录实体解析与日志记录，数据库只读；
+- `service-state.js`：服务类型、阶段、终态与缺失字段推导；`user_missing_fields` 与 `catalog_unconfirmed_fields` 拆开；
+- `understanding-frame.js` / `understanding-shadow.js`：LLM 理解层影子；白名单输出意图候选、实体提及、纠错/取消、歧义点，禁止输出商品 ID、价格、医保码；模型失败只降级影子，不影响响应；
+- `shadow-metrics.js`：聚合校验失败码、服务终态、LLM 成功率/延迟/token 与对齐差异。
+
+**P468 修复的四类影子自身问题**：
+
+1. 包装格式按字符串比对导致 `4g/支` 与目录 `4.0g/支` 不等价；改为数值+基础单位+单位后缀比较，SQL 同时检索两种写法；
+2. 旧 handler 改写 `req.body.ctx_product` 后影子才读请求，导致首轮状态被污染；改为旧 handler 执行前捕获请求快照；
+3. 旧链路 0 卡只给「价格以商品页为准」或泛化反问，影子目录兜底确认后仍误标 `answered_verified`；新增 `NO_ANSWER_EVIDENCE` 守卫，检查价格证据、商品提及与泛化反问；
+4. 目录品牌别名查询 `LIMIT 500` 截断（生产 1,851 个不同品牌名），改成上限 5,000 后得到 2,017 个别名；同步修正同品牌换新系列 `new_product` / 同系列 `refine` 的动作语义与多卡纠正。
+
+**验证**：本地 6 个测试文件 46/46 通过；生产 7 个测试文件（含原有 gate 测试）54/54 通过；6 组 12 轮定向 smoke 全部返回，LLM 理解影子 12/12 成功，平均延迟 973ms、总 tokens 12,068。修复前 `answered_verified` 5 条中有 2 条为 0 卡反问误标，修复后抽检未再出现该类误标。
+
+**边界**：影子层不持久化 `service_state`、不改旧链路决策与客户可见回复；旧链路的卡片/回复错配、0 卡反问、同价复用旧卡等问题仍单独跟踪。12 轮定向 smoke 结果不是真实客户满意度或线上解决率；证据门没有为分数放宽，跨品牌/跨系列/跨 SKU 不补位。
+
+**数字同步（2026-12-18 生产采集）**：主路由 37,101 行；try/catch 站点 637、留痕 450、覆盖率 70.6%；`catch` 计数 674。以 `npm run -s ledger` 与生产实测为准。
