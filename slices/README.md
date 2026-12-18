@@ -25,7 +25,7 @@
 
 ## 剩下没公开的
 
-`format.js`(463) / `meta.js`(94) / `kb.js`(81) / `utils/ai-guide.js`(5,298) / `ai-guide.js`(34,236)。前三个是文案与知识库读写，后两个是业务主体。想让哪位面试官看其中某一块，可以当面读，但不进 git。
+`format.js`(463) / `meta.js`(94) / `kb.js`(81) / `utils/ai-guide.js`(5,298) / `ai-guide.js`(34,236)。前三个是文案与知识库读写，后两个是业务主体。如果确实需要查看其中某一块，可在授权的线下环境当面阅读，但不进 git。
 ## 可运行样本
 
 `photo.js` / `wordy.js` / `handoff.js` 的核心可以直接跑：`node samples/run-tests.mjs`。其余文件只作结构阅读；`samples/README.md` 写了哪些故意不可运行。
