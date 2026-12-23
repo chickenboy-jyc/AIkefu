@@ -6,7 +6,7 @@
 
 ## 1. 豁免边界
 
-1. P0 一律无条件阻断，不允许豁免（包括但不限于：商品身份错误、价格/库存编造、虚假提交成功、故障时模型接触事实生成、证据同源失败、旧 Gate 覆盖最终出口）。
+1. P0 一律无条件阻断，不允许豁免；六类 P0 模式（`P0-PRODUCT-IDENTITY` / `P0-FALSE-WRITE-ACCEPTED` / `P0-PRICE-STOCK-FABRICATION` / `P0-MODEL-FACT-GENERATION` / `P0-EVIDENCE-SAME-SOURCE` / `P0-LEGACY-GATE-OVERRIDE`）命中即阻断，包括但不限于：商品身份错误、价格/库存编造、虚假提交成功、故障时模型接触事实生成、证据同源失败、旧 Gate 覆盖最终出口。
 2. P1 豁免粒度必须是单个 `assertion_id`，不得按整个 case 豁免；同一 case 多个 P1 断言分别审批。
 3. 豁免只适用于 `L1–L3`；`L4` 真实出口一致性、`L5` 真实影子不允许 P1 豁免。
 4. 不允许通过 CLI、环境变量、修改 runner、修改 registry 临时跳过；所有豁免只能通过签名豁免文件生效。

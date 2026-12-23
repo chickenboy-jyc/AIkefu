@@ -14,6 +14,7 @@
 | `registry_hash` | 包含 case、断言、豁免、DSL 版本、门禁配置的 hash |
 | `artifact_sha` | 待部署制品 SHA；runner 校验一致 |
 | `gate_infra_status` | `OK / FAIL`；非 OK 一律 fail-closed |
+| `blocking_reason` | `null / adapter_missing / evidence_missing / registry_hash_mismatch / runner_unavailable` |
 | `deployment_decision` | `BLOCK / PASS / PASS_WITH_WAIVER / BLOCKED_GATE_INFRA` |
 
 ## 2. 各层结果
@@ -54,7 +55,17 @@ context_drift_critical = 0
     "required_domains": ["response", "dom", "ledger", "trace", "metrics", "chat_log", "task_state"],
     "completeness_pct": 0,
     "missing_cases": [],
-    "turn_id_mismatch_cases": []
+    "turn_id_mismatch_cases": [],
+    "pending_evidence_cases": [],
+    "evidence_source_status": {
+      "response": "existing_pending_runner_capture",
+      "dom": "not_applicable_v0",
+      "ledger": "pending_implementation",
+      "trace": "existing_pending_runner_capture",
+      "metrics": "existing_pending_runner_capture",
+      "chat_log": "pending_turn_id_adapter",
+      "task_state": "pending_runner_snapshot"
+    }
   },
   "gate_health": {
     "gate_runtime_ms": 0,
@@ -70,9 +81,10 @@ context_drift_critical = 0
 
 - `skipped > 0` 且未登记豁免 => fail；
 - `waived > 0` 但缺少签名/审批/到期/补偿 case => fail；
+- `pending_evidence_cases` 非空 => 阻断（等价 fail-closed），不能写成 pass 或 skip；
 - `evidence.completeness_pct` 对 P0/P1 必须为 `100`，否则 fail；
 - `p0_violations > 0` => 直接 `BLOCK`，不得带豁免；
-- `gate_infra_status != OK` => `BLOCKED_GATE_INFRA` 或走带审计临时放行。
+- `gate_infra_status != OK` => `BLOCKED_GATE_INFRA` 或走带审计临时放行；`blocking_reason` 必填，如 `adapter_missing` / `evidence_missing` / `registry_hash_mismatch` / `runner_unavailable`。
 
 ## 4. 五类来源统计
 

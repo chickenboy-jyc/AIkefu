@@ -40,10 +40,12 @@
 
 ## 首批种子
 
-`CASE-REGISTRY-v0.json` 共 **21 个 case、97 条断言**：
+`CASE-REGISTRY-v0.json` 共 **21 个 case、136 条断言**（P0 130 / P1 6）；v0 仅基础种子，不含变体，因子枚举表已冻结、v1 再补：
 
 - `REG-R3-P383-001..009`：VDW/P383 参数类 9 组相似情景，归 **R3/不变式回归**，不进 R5；断言 `products.length=0`、`p383_param_hit=true`（无答案原因类为 false）、`clear_gate=P383`、`blank_cards_with_product_lines=0`、`out_of_catalog_leak=0`。
-- `REG-R5-F01..F12`：商品库连接拒绝、价格超时、库存异常、模型超时（SKU 已确认 / 复杂指代）、留言 COMMIT 响应丢失、恢复后续办、模型正常但 DB 异常、模型异常但 DB 正常、双故障、旧状态污染、最终出口旧 Gate 覆盖。
+- `REG-R5-F01..F12`：商品库连接拒绝、价格超时、库存异常、模型超时（SKU 已确认 / 复杂指代）、留言 COMMIT 响应丢失、恢复后续办、模型正常但 DB 异常、模型异常但 DB 正常、双故障、旧状态污染、最终出口旧 Gate 覆盖；每条均补齐 `model_calls / db_queries / write_attempts / total_ms` 四条 `counter_lte` 预算断言。
+
+编译 dry-run：136/136 编译通过，P0 六类模式违规 0；但当前证据源就绪 0/136，21/21 case 预检为 `pending_evidence`（阻断状态，不是 pass，也不是 skip），详见 [dry-run 报告](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.md)。
 
 五类来源必须分开统计：`synthetic / fixed_regression / fault_injection / browser_e2e / real_shadow`；合成通过只能写“已知路径未回归”，不能写成“真实客户问题已解决”。
 
@@ -56,6 +58,9 @@
 - [豁免模板](cx01-regression-gate-v0/WAIVER-TEMPLATE-v0.md)
 - [报告模板](cx01-regression-gate-v0/REPORT-TEMPLATE-v0.md)
 - [迁移映射表](cx01-regression-gate-v0/MIGRATION-MAP-v0.md)
+- [断言编译 dry-run 报告](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.md)
+- [逐条 dry-run JSON](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.json)
+- [dry-run 校验脚本](cx01-regression-gate-v0/tools/dryrun-check.mjs)
 - [SHA256 清单](cx01-regression-gate-v0/SHA256SUMS.txt)
 - [踩过的坑](13-pitfalls.md)
 

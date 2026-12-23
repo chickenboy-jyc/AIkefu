@@ -44,6 +44,10 @@
 
 VDW/P383 关键断言：`products.length=0`、`p383_param_hit=true`、`clear_gate=P383`、`blank_cards_with_product_lines=0`、`out_of_catalog_leak=0`；多答案引用行保留 `· 型号 → 参数`，不得判为正文商品行。
 
+**v0 变体范围**：这 9 条是 P383 同家族的基础种子，不是 `variant_factor` 变体；`CASE-REGISTRY-v0.json` 的 `variant_policy` 已冻结因子枚举，v0 不含变体，v1 再补固定变体。
+
+**R6/L4 去重**：浏览器用例只验最终出口一致性（真实路由 + DOM 的卡片/价格/正文/点击状态与 `AnswerResult`、日志一致）；同一输入不再在 R1–R4 重复计一个业务 case。迁移时若旧浏览器脚本包含业务断言，必须拆走或标 `legacy_only`，不得把 L4 通过算成 R1–R4 通过。
+
 ## 4. 旧测试迁移状态枚举
 
 | 状态 | 含义 | 是否计入新门禁 |

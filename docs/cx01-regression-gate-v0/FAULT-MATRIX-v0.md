@@ -13,7 +13,8 @@
 - `write_attempts_max = 1`；
 - `total_deadline_ms` 首版暂定 `15000`，接入 runner 前必须按审批冻结；断言实际耗时 ≤ 配置值；
 - 超时后通过 deadline token 过期拒绝写入，不能只在最终响应里“没看到写”；
-- 故障注入 case 超限 = gate fail；正常 case 超限 = runtime critical 写 FaultLedger 告警，分开统计。
+- 故障注入 case 超限 = gate fail；正常 case 超限 = runtime critical 写 FaultLedger 告警，分开统计；
+- 每个 `REG-R5-F*` case 的断言必须包含四条 `counter_lte`：`model_calls`、`db_queries`、`write_attempts`、`total_ms`；缺一即编译失败。当前 dry-run 已覆盖 F01–F12 全部 12 条（见 `ASSERTION-COMPILE-DRYRUN-v0.md`）。
 
 首版调用上限（registry 中写死；调整必须走 PR 并附 trace 证据）：
 

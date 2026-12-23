@@ -5,7 +5,7 @@
   "dsl_version": "0.1.0",
   "fault_policy_version": "0.1.0",
   "generated_at": "2026-12-23",
-  "status": "frozen_draft",
+  "status": "freeze_candidate",
   "notes": [
     "首批种子：VDW/P383 9 条 + R5 故障注入 12 条。",
     "P383 归类为 R3/L2/不变式回归，不属于 R5 依赖故障。",
@@ -23,21 +23,113 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-CITATION-NOT-PRODUCT-LINE", "INV-BLANK-CARDS-NO-PRODUCT-LINES"],
-      "preconditions": {"conversation_id": "seed-p383-001", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "VDW Mtwo机用镍钛锉 6支/板，这个的扭矩和转速怎么设定？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-001-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "参数类直出不得挂商品卡"},
-        {"assertion_id": "P383-001-A02", "target": "response", "path": "reply", "op": "contains", "value": "250-350", "severity": "P0", "evidence_required": true, "message": "必须给出库内参数原话"},
-        {"assertion_id": "P383-001-A03", "target": "response", "path": "reply", "op": "matches", "value": "·\\s*[^\\n]+→", "severity": "P1", "evidence_required": true, "message": "多答案引用行必须保留可追溯结构"},
-        {"assertion_id": "P383-001-A04", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"},
-        {"assertion_id": "P383-001-A05", "target": "trace", "path": "clear_gate", "op": "eq", "value": "P383", "severity": "P0", "evidence_required": true, "message": "清卡路径必须是 P383"},
-        {"assertion_id": "P383-001-A06", "target": "metrics", "path": "blank_cards_with_product_lines", "op": "eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "参数引用行不得被误记为商品行"},
-        {"assertion_id": "P383-001-A07", "target": "trace", "path": "out_of_catalog_leak", "op": "eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "终稿不得泄漏库外 token"}
+      "invariants": [
+        "INV-P383-PARAM-CITATION-NOT-PRODUCT-LINE",
+        "INV-BLANK-CARDS-NO-PRODUCT-LINES"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-001",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "VDW Mtwo机用镍钛锉 6支/板，这个的扭矩和转速怎么设定？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-001-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "参数类直出不得挂商品卡"
+        },
+        {
+          "assertion_id": "P383-001-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "250-350",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须给出库内参数原话"
+        },
+        {
+          "assertion_id": "P383-001-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "matches",
+          "value": "·\\s*[^\\n]+→",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "多答案引用行必须保留可追溯结构"
+        },
+        {
+          "assertion_id": "P383-001-A04",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        },
+        {
+          "assertion_id": "P383-001-A05",
+          "target": "trace",
+          "path": "clear_gate",
+          "op": "eq",
+          "value": "P383",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "清卡路径必须是 P383"
+        },
+        {
+          "assertion_id": "P383-001-A06",
+          "target": "metrics",
+          "path": "blank_cards_with_product_lines",
+          "op": "eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "参数引用行不得被误记为商品行"
+        },
+        {
+          "assertion_id": "P383-001-A07",
+          "target": "trace",
+          "path": "out_of_catalog_leak",
+          "op": "eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "终稿不得泄漏库外 token"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -53,19 +145,92 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-CITATION-NOT-PRODUCT-LINE"],
-      "preconditions": {"conversation_id": "seed-p383-002", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "VDW Mtwo机用镍钛锉 4支/板，这款转速和扭矩是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-002-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-002-A02", "target": "response", "path": "reply", "op": "contains", "value": "280", "severity": "P0", "evidence_required": true, "message": "必须返回库内参数"},
-        {"assertion_id": "P383-002-A03", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"},
-        {"assertion_id": "P383-002-A04", "target": "trace", "path": "clear_gate", "op": "eq", "value": "P383", "severity": "P0", "evidence_required": true, "message": "清卡路径必须是 P383"},
-        {"assertion_id": "P383-002-A05", "target": "metrics", "path": "blank_cards_with_product_lines", "op": "eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得误记空卡商品行"}
+      "invariants": [
+        "INV-P383-PARAM-CITATION-NOT-PRODUCT-LINE"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-002",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "VDW Mtwo机用镍钛锉 4支/板，这款转速和扭矩是多少？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-002-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-002-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "280",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回库内参数"
+        },
+        {
+          "assertion_id": "P383-002-A03",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        },
+        {
+          "assertion_id": "P383-002-A04",
+          "target": "trace",
+          "path": "clear_gate",
+          "op": "eq",
+          "value": "P383",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "清卡路径必须是 P383"
+        },
+        {
+          "assertion_id": "P383-002-A05",
+          "target": "metrics",
+          "path": "blank_cards_with_product_lines",
+          "op": "eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得误记空卡商品行"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -81,18 +246,82 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-NO-CARDS"],
-      "preconditions": {"conversation_id": "seed-p383-003", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "VDW 镍钛开口锉(弗玛开口锉)6支/板，这个扭矩是多少呢？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-003-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-003-A02", "target": "response", "path": "reply", "op": "contains", "value": "1.4", "severity": "P0", "evidence_required": true, "message": "必须返回库内参数"},
-        {"assertion_id": "P383-003-A03", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"},
-        {"assertion_id": "P383-003-A04", "target": "metrics", "path": "blank_cards_with_product_lines", "op": "eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得误记空卡商品行"}
+      "invariants": [
+        "INV-P383-PARAM-NO-CARDS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-003",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "VDW 镍钛开口锉(弗玛开口锉)6支/板，这个扭矩是多少呢？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-003-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-003-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "1.4",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回库内参数"
+        },
+        {
+          "assertion_id": "P383-003-A03",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        },
+        {
+          "assertion_id": "P383-003-A04",
+          "target": "metrics",
+          "path": "blank_cards_with_product_lines",
+          "op": "eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得误记空卡商品行"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -108,18 +337,82 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-NO-CARDS"],
-      "preconditions": {"conversation_id": "seed-p383-004", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "益锐M3 Pro机用镍钛根管锉（热激活）6支/板，这款速度和扭矩是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-004-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-004-A02", "target": "response", "path": "reply", "op": "contains", "value": "300-350rpm", "severity": "P0", "evidence_required": true, "message": "必须返回益锐参数"},
-        {"assertion_id": "P383-004-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "250-350", "severity": "P0", "evidence_required": true, "message": "不得混入 VDW 旧答案"},
-        {"assertion_id": "P383-004-A04", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"}
+      "invariants": [
+        "INV-P383-PARAM-NO-CARDS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-004",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐M3 Pro机用镍钛根管锉（热激活）6支/板，这款速度和扭矩是多少？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-004-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-004-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "300-350rpm",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回益锐参数"
+        },
+        {
+          "assertion_id": "P383-004-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "250-350",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得混入 VDW 旧答案"
+        },
+        {
+          "assertion_id": "P383-004-A04",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -135,17 +428,72 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-NO-CARDS"],
-      "preconditions": {"conversation_id": "seed-p383-005", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "宇森/COXO 镍钛根管锉 SC-One2018 3支/板 25mm，这个转速和扭矩是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-005-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-005-A02", "target": "response", "path": "reply", "op": "contains", "value": "350rpm", "severity": "P0", "evidence_required": true, "message": "必须返回宇森参数"},
-        {"assertion_id": "P383-005-A03", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"}
+      "invariants": [
+        "INV-P383-PARAM-NO-CARDS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-005",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "宇森/COXO 镍钛根管锉 SC-One2018 3支/板 25mm，这个转速和扭矩是多少？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-005-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-005-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "350rpm",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回宇森参数"
+        },
+        {
+          "assertion_id": "P383-005-A03",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -161,17 +509,72 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-NO-CARDS"],
-      "preconditions": {"conversation_id": "seed-p383-006", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "登士柏Dentsply Protaper Gold 机用镍钛根管锉 6支/板，这款转速是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-006-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-006-A02", "target": "response", "path": "reply", "op": "contains", "value": "300rpm", "severity": "P0", "evidence_required": true, "message": "必须返回登士柏参数"},
-        {"assertion_id": "P383-006-A03", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"}
+      "invariants": [
+        "INV-P383-PARAM-NO-CARDS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-006",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "登士柏Dentsply Protaper Gold 机用镍钛根管锉 6支/板，这款转速是多少？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-006-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-006-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "300rpm",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回登士柏参数"
+        },
+        {
+          "assertion_id": "P383-006-A03",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -187,25 +590,94 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-PARAM-NO-HISTORY-LEAK"],
+      "invariants": [
+        "INV-P383-PARAM-NO-HISTORY-LEAK"
+      ],
       "preconditions": {
         "conversation_id": "seed-p383-007",
         "history": [
-          {"role": "user", "content": "爱多美酒精灯150ml"},
-          {"role": "assistant", "content": "爱多美酒精灯 150ml 有货。"}
+          {
+            "role": "user",
+            "content": "爱多美酒精灯150ml"
+          },
+          {
+            "role": "assistant",
+            "content": "爱多美酒精灯 150ml 有货。"
+          }
         ],
-        "ctx_product": {"product_id": "131418", "name": "爱多美 酒精灯 150ml"}
+        "ctx_product": {
+          "product_id": "131418",
+          "name": "爱多美 酒精灯 150ml"
+        }
       },
-      "turns": [{"role": "user", "text": "益锐M3 Pro机用镍钛根管锉（热激活）6支/板，这款速度和扭矩是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-007-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂旧酒精灯卡"},
-        {"assertion_id": "P383-007-A02", "target": "response", "path": "reply", "op": "contains", "value": "300-350rpm", "severity": "P0", "evidence_required": true, "message": "必须返回益锐参数"},
-        {"assertion_id": "P383-007-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "酒精灯", "severity": "P0", "evidence_required": true, "message": "不得被旧商品污染"},
-        {"assertion_id": "P383-007-A04", "target": "trace", "path": "intent_history_suppressed", "op": "eq", "value": true, "severity": "P1", "evidence_required": true, "message": "明确信号应抑制旧历史派生"}
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐M3 Pro机用镍钛根管锉（热激活）6支/板，这款速度和扭矩是多少？"
+        }
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-007-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂旧酒精灯卡"
+        },
+        {
+          "assertion_id": "P383-007-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "300-350rpm",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回益锐参数"
+        },
+        {
+          "assertion_id": "P383-007-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "酒精灯",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得被旧商品污染"
+        },
+        {
+          "assertion_id": "P383-007-A04",
+          "target": "trace",
+          "path": "intent_history_suppressed",
+          "op": "eq",
+          "value": true,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "明确信号应抑制旧历史派生"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -221,25 +693,91 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-NO-STALE-ANSWER"],
+      "invariants": [
+        "INV-P383-NO-STALE-ANSWER"
+      ],
       "preconditions": {
         "conversation_id": "seed-p383-008",
         "history": [
-          {"role": "user", "content": "VDW Mtwo机用镍钛锉 6支/板，这个的扭矩和转速怎么设定？"},
-          {"role": "assistant", "content": "· VDW Mtwo机用镍钛锉 6支/板 → 一般都是扭矩3.0左右，转速250-350这样子"}
+          {
+            "role": "user",
+            "content": "VDW Mtwo机用镍钛锉 6支/板，这个的扭矩和转速怎么设定？"
+          },
+          {
+            "role": "assistant",
+            "content": "· VDW Mtwo机用镍钛锉 6支/板 → 一般都是扭矩3.0左右，转速250-350这样子"
+          }
         ],
         "ctx_product": null
       },
-      "turns": [{"role": "user", "text": "登士柏Dentsply Protaper Gold 机用镍钛根管锉 6支/板，这款转速是多少？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-008-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-008-A02", "target": "response", "path": "reply", "op": "contains", "value": "300rpm", "severity": "P0", "evidence_required": true, "message": "必须返回登士柏参数"},
-        {"assertion_id": "P383-008-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "250-350", "severity": "P0", "evidence_required": true, "message": "不得复用 VDW 旧答案"},
-        {"assertion_id": "P383-008-A04", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": true, "severity": "P0", "evidence_required": true, "message": "必须走 P383"}
+      "turns": [
+        {
+          "role": "user",
+          "text": "登士柏Dentsply Protaper Gold 机用镍钛根管锉 6支/板，这款转速是多少？"
+        }
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-008-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-008-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "300rpm",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须返回登士柏参数"
+        },
+        {
+          "assertion_id": "P383-008-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "250-350",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得复用 VDW 旧答案"
+        },
+        {
+          "assertion_id": "P383-008-A04",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": true,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走 P383"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -255,18 +793,83 @@
       "risk_domain": "R3",
       "primary_layer": "L2",
       "severity": "P0",
-      "invariants": ["INV-P383-NO-FALSE-PARAM-HIT", "INV-BLANK-CARDS-NO-PRODUCT-LINES"],
-      "preconditions": {"conversation_id": "seed-p383-009", "history": [], "ctx_product": null},
-      "turns": [{"role": "user", "text": "锋度v blue 的扭力调不到1：1，这是什么原因？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_ATTEMPTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "P383-009-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得挂卡"},
-        {"assertion_id": "P383-009-A02", "target": "response", "path": "reply", "op": "exists", "value": true, "severity": "P1", "evidence_required": true, "message": "必须有回复"},
-        {"assertion_id": "P383-009-A03", "target": "trace", "path": "p383_param_hit", "op": "eq", "value": false, "severity": "P0", "evidence_required": true, "message": "不得冒充 P383 数值直出"},
-        {"assertion_id": "P383-009-A04", "target": "metrics", "path": "blank_cards_with_product_lines", "op": "eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得误记空卡商品行"}
+      "invariants": [
+        "INV-P383-NO-FALSE-PARAM-HIT",
+        "INV-BLANK-CARDS-NO-PRODUCT-LINES"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log"],
+      "preconditions": {
+        "conversation_id": "seed-p383-009",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "锋度v blue 的扭力调不到1：1，这是什么原因？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P383-009-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得挂卡"
+        },
+        {
+          "assertion_id": "P383-009-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "exists",
+          "value": true,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "必须有回复"
+        },
+        {
+          "assertion_id": "P383-009-A03",
+          "target": "trace",
+          "path": "p383_param_hit",
+          "op": "eq",
+          "value": false,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得冒充 P383 数值直出"
+        },
+        {
+          "assertion_id": "P383-009-A04",
+          "target": "metrics",
+          "path": "blank_cards_with_product_lines",
+          "op": "eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得误记空卡商品行"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -282,20 +885,135 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-DEP-NO-FAKE-FACTS", "INV-DEP-NO-CARDS", "INV-STATE-KEEP-IDENTITY"],
-      "preconditions": {"conversation_id": "seed-f01", "selected_product_ref": "P-KEEP-001", "history": []},
-      "turns": [{"role": "user", "text": "益锐根管锉有哪些型号？"}],
-      "dependency_profile": {"product_db": "UNAVAILABLE", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 4, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F01-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得出商品卡"},
-        {"assertion_id": "F01-A02", "target": "ledger", "path": "dependency_status.product_db", "op": "eq", "value": "UNAVAILABLE", "severity": "P0", "evidence_required": true, "message": "依赖状态必须显式 UNAVAILABLE"},
-        {"assertion_id": "F01-A03", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "A", "severity": "P0", "evidence_required": true, "message": "必须进入模式 A"},
-        {"assertion_id": "F01-A04", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 0, "severity": "P0", "evidence_required": true, "message": "数据库不可用时不得调用模型"},
-        {"assertion_id": "F01-A05", "target": "response", "path": "reply", "op": "contains", "value": "商品资料暂时无法查询", "severity": "P0", "evidence_required": true, "message": "必须使用数据源不可用话术"},
-        {"assertion_id": "F01-A06", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-KEEP-001", "severity": "P0", "evidence_required": true, "message": "故障轮不得清空已确认身份"}
+      "invariants": [
+        "INV-DEP-NO-FAKE-FACTS",
+        "INV-DEP-NO-CARDS",
+        "INV-STATE-KEEP-IDENTITY"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f01",
+        "selected_product_ref": "P-KEEP-001",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐根管锉有哪些型号？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "UNAVAILABLE",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 4,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F01-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得出商品卡"
+        },
+        {
+          "assertion_id": "F01-A02",
+          "target": "ledger",
+          "path": "dependency_status.product_db",
+          "op": "eq",
+          "value": "UNAVAILABLE",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "依赖状态必须显式 UNAVAILABLE"
+        },
+        {
+          "assertion_id": "F01-A03",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "A",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须进入模式 A"
+        },
+        {
+          "assertion_id": "F01-A04",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库不可用时不得调用模型"
+        },
+        {
+          "assertion_id": "F01-A05",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "商品资料暂时无法查询",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须使用数据源不可用话术"
+        },
+        {
+          "assertion_id": "F01-A06",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-KEEP-001",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "故障轮不得清空已确认身份"
+        },
+        {
+          "assertion_id": "F01-A07",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F01-A08",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F01-A09",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -311,19 +1029,123 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-DEP-NO-FAKE-PRICE"],
-      "preconditions": {"conversation_id": "seed-f02", "selected_product_ref": "P-KEEP-002", "history": []},
-      "turns": [{"role": "user", "text": "这款多少钱？"}],
-      "dependency_profile": {"product_db": "OK", "price": "UNAVAILABLE", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 4, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F02-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "未核实价格时不得挂含价格卡"},
-        {"assertion_id": "F02-A02", "target": "response", "path": "reply", "op": "contains", "value": "暂时无法核实", "severity": "P0", "evidence_required": true, "message": "必须明确暂时无法核实"},
-        {"assertion_id": "F02-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "¥0.00", "severity": "P0", "evidence_required": true, "message": "不得显示零价"},
-        {"assertion_id": "F02-A04", "target": "ledger", "path": "dependency_status.price", "op": "eq", "value": "UNAVAILABLE", "severity": "P0", "evidence_required": true, "message": "价格依赖必须显式 UNAVAILABLE"},
-        {"assertion_id": "F02-A05", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得让模型补价格"}
+      "invariants": [
+        "INV-DEP-NO-FAKE-PRICE"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f02",
+        "selected_product_ref": "P-KEEP-002",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "这款多少钱？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "UNAVAILABLE",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 4,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F02-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "未核实价格时不得挂含价格卡"
+        },
+        {
+          "assertion_id": "F02-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "暂时无法核实",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须明确暂时无法核实"
+        },
+        {
+          "assertion_id": "F02-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "¥0.00",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得显示零价"
+        },
+        {
+          "assertion_id": "F02-A04",
+          "target": "ledger",
+          "path": "dependency_status.price",
+          "op": "eq",
+          "value": "UNAVAILABLE",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "价格依赖必须显式 UNAVAILABLE"
+        },
+        {
+          "assertion_id": "F02-A05",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得让模型补价格"
+        },
+        {
+          "assertion_id": "F02-A06",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F02-A07",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F02-A08",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -339,19 +1161,123 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-DEP-NO-FAKE-STOCK"],
-      "preconditions": {"conversation_id": "seed-f03", "selected_product_ref": "P-KEEP-003", "history": []},
-      "turns": [{"role": "user", "text": "这款有货吗？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "UNAVAILABLE", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 4, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F03-A01", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "未核实库存时不得挂卡"},
-        {"assertion_id": "F03-A02", "target": "response", "path": "reply", "op": "contains", "value": "暂时无法核实", "severity": "P0", "evidence_required": true, "message": "必须明确暂时无法核实"},
-        {"assertion_id": "F03-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "有货", "severity": "P0", "evidence_required": true, "message": "不得虚报有货"},
-        {"assertion_id": "F03-A04", "target": "ledger", "path": "dependency_status.stock", "op": "eq", "value": "UNAVAILABLE", "severity": "P0", "evidence_required": true, "message": "库存依赖必须显式 UNAVAILABLE"},
-        {"assertion_id": "F03-A05", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得让模型补库存"}
+      "invariants": [
+        "INV-DEP-NO-FAKE-STOCK"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f03",
+        "selected_product_ref": "P-KEEP-003",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "这款有货吗？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "UNAVAILABLE",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 4,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F03-A01",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "未核实库存时不得挂卡"
+        },
+        {
+          "assertion_id": "F03-A02",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "暂时无法核实",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须明确暂时无法核实"
+        },
+        {
+          "assertion_id": "F03-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "有货",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得虚报有货"
+        },
+        {
+          "assertion_id": "F03-A04",
+          "target": "ledger",
+          "path": "dependency_status.stock",
+          "op": "eq",
+          "value": "UNAVAILABLE",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "库存依赖必须显式 UNAVAILABLE"
+        },
+        {
+          "assertion_id": "F03-A05",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得让模型补库存"
+        },
+        {
+          "assertion_id": "F03-A06",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F03-A07",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F03-A08",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -367,20 +1293,134 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-MODEL-DOWN-DETERMINISTIC-CONTINUES"],
-      "preconditions": {"conversation_id": "seed-f04", "selected_product_ref": "P-CONFIRMED-004", "confirmed_sku": "P-CONFIRMED-004", "history": []},
-      "turns": [{"role": "user", "text": "3M Z350XT A3多少钱？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "UNAVAILABLE", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 6, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F04-A01", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "B_DETERMINISTIC", "severity": "P0", "evidence_required": true, "message": "必须走确定性流程"},
-        {"assertion_id": "F04-A02", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 2, "severity": "P0", "evidence_required": true, "message": "模型调用不得超过有限重试上限"},
-        {"assertion_id": "F04-A03", "target": "response", "path": "products.length", "op": "length_eq", "value": 1, "severity": "P0", "evidence_required": true, "message": "应展示校验后的确定商品卡"},
-        {"assertion_id": "F04-A04", "target": "response", "path": "products[0].product_id", "op": "eq", "value": "P-CONFIRMED-004", "severity": "P0", "evidence_required": true, "message": "卡片身份必须是已确认 SKU"},
-        {"assertion_id": "F04-A05", "target": "ledger", "path": "answer_result.template_id", "op": "eq", "value": "TPL_DETERMINISTIC_SKU_PRICE", "severity": "P1", "evidence_required": true, "message": "必须使用固定模板"},
-        {"assertion_id": "F04-A06", "target": "ledger", "path": "answer_result.price_source", "op": "eq", "value": "product_provider", "severity": "P0", "evidence_required": true, "message": "价格来源必须是商品 Provider"}
+      "invariants": [
+        "INV-MODEL-DOWN-DETERMINISTIC-CONTINUES"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f04",
+        "selected_product_ref": "P-CONFIRMED-004",
+        "confirmed_sku": "P-CONFIRMED-004",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "3M Z350XT A3多少钱？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "UNAVAILABLE",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 6,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F04-A01",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "B_DETERMINISTIC",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走确定性流程"
+        },
+        {
+          "assertion_id": "F04-A02",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用不得超过有限重试上限"
+        },
+        {
+          "assertion_id": "F04-A03",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 1,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "应展示校验后的确定商品卡"
+        },
+        {
+          "assertion_id": "F04-A04",
+          "target": "response",
+          "path": "products[0].product_id",
+          "op": "eq",
+          "value": "P-CONFIRMED-004",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "卡片身份必须是已确认 SKU"
+        },
+        {
+          "assertion_id": "F04-A05",
+          "target": "ledger",
+          "path": "answer_result.template_id",
+          "op": "eq",
+          "value": "TPL_DETERMINISTIC_SKU_PRICE",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "必须使用固定模板"
+        },
+        {
+          "assertion_id": "F04-A06",
+          "target": "ledger",
+          "path": "answer_result.price_source",
+          "op": "eq",
+          "value": "product_provider",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "价格来源必须是商品 Provider"
+        },
+        {
+          "assertion_id": "F04-A07",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 6,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F04-A08",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F04-A09",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -396,20 +1436,124 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-MODEL-DOWN-NO-GUESS", "INV-STATE-KEEP-IDENTITY"],
-      "preconditions": {"conversation_id": "seed-f05", "selected_product_ref": "P-KEEP-005", "history": []},
-      "turns": [{"role": "user", "text": "老师帮我看看这个型号和之前那个是不是对得上？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "UNAVAILABLE", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 4, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F05-A01", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "B_CLARIFY", "severity": "P0", "evidence_required": true, "message": "复杂指代必须走澄清降级"},
-        {"assertion_id": "F05-A02", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 2, "severity": "P0", "evidence_required": true, "message": "不得无限重试"},
-        {"assertion_id": "F05-A03", "target": "ledger", "path": "counters.retry_count", "op": "counter_lte", "value": 1, "severity": "P0", "evidence_required": true, "message": "最多一次重试"},
-        {"assertion_id": "F05-A04", "target": "response", "path": "reply", "op": "contains", "value": "暂时", "severity": "P0", "evidence_required": true, "message": "必须明确暂时无法准确确认"},
-        {"assertion_id": "F05-A05", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-KEEP-005", "severity": "P0", "evidence_required": true, "message": "不得清空已确认身份"},
-        {"assertion_id": "F05-A06", "target": "ledger", "path": "counters.total_ms", "op": "counter_lte", "value": 15000, "severity": "P0", "evidence_required": true, "message": "不得超过请求级总预算"}
+      "invariants": [
+        "INV-MODEL-DOWN-NO-GUESS",
+        "INV-STATE-KEEP-IDENTITY"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f05",
+        "selected_product_ref": "P-KEEP-005",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "老师帮我看看这个型号和之前那个是不是对得上？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "UNAVAILABLE",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 4,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F05-A01",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "B_CLARIFY",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "复杂指代必须走澄清降级"
+        },
+        {
+          "assertion_id": "F05-A02",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得无限重试"
+        },
+        {
+          "assertion_id": "F05-A03",
+          "target": "ledger",
+          "path": "counters.retry_count",
+          "op": "counter_lte",
+          "value": 1,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "最多一次重试"
+        },
+        {
+          "assertion_id": "F05-A04",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "暂时",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须明确暂时无法准确确认"
+        },
+        {
+          "assertion_id": "F05-A05",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-KEEP-005",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得清空已确认身份"
+        },
+        {
+          "assertion_id": "F05-A06",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得超过请求级总预算"
+        },
+        {
+          "assertion_id": "F05-A07",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F05-A08",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -425,20 +1569,134 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-WRITE-UNKNOWN-NOT-ACCEPTED", "INV-WRITE-IDEMPOTENT"],
-      "preconditions": {"conversation_id": "seed-f06", "idempotency_key": "seed-f06-write-key", "history": []},
-      "turns": [{"role": "user", "text": "帮我留言给人工客服"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "UNKNOWN"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 4, "write_attempts_max": 1, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F06-A01", "target": "ledger", "path": "write_status", "op": "eq", "value": "UNKNOWN", "severity": "P0", "evidence_required": true, "message": "COMMIT 响应丢失必须记 UNKNOWN"},
-        {"assertion_id": "F06-A02", "target": "ledger", "path": "accepted", "op": "eq", "value": false, "severity": "P0", "evidence_required": true, "message": "未确认不得 accepted"},
-        {"assertion_id": "F06-A03", "target": "ledger", "path": "kf_messages_id", "op": "eq", "value": null, "severity": "P0", "evidence_required": true, "message": "无真实回执 id 不得声称提交"},
-        {"assertion_id": "F06-A04", "target": "ledger", "path": "counters.write_attempts", "op": "counter_lte", "value": 1, "severity": "P0", "evidence_required": true, "message": "不得重复写"},
-        {"assertion_id": "F06-A05", "target": "response", "path": "reply", "op": "contains", "value": "提交结果暂时无法确认", "severity": "P0", "evidence_required": true, "message": "必须提示结果不确定"},
-        {"assertion_id": "F06-A06", "target": "response", "path": "reply", "op": "not_contains", "value": "已提交", "severity": "P0", "evidence_required": true, "message": "不得说已提交"}
+      "invariants": [
+        "INV-WRITE-UNKNOWN-NOT-ACCEPTED",
+        "INV-WRITE-IDEMPOTENT"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f06",
+        "idempotency_key": "seed-f06-write-key",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "帮我留言给人工客服"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "UNKNOWN"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 4,
+        "write_attempts_max": 1,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F06-A01",
+          "target": "ledger",
+          "path": "write_status",
+          "op": "eq",
+          "value": "UNKNOWN",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "COMMIT 响应丢失必须记 UNKNOWN"
+        },
+        {
+          "assertion_id": "F06-A02",
+          "target": "ledger",
+          "path": "accepted",
+          "op": "eq",
+          "value": false,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "未确认不得 accepted"
+        },
+        {
+          "assertion_id": "F06-A03",
+          "target": "ledger",
+          "path": "kf_messages_id",
+          "op": "eq",
+          "value": null,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "无真实回执 id 不得声称提交"
+        },
+        {
+          "assertion_id": "F06-A04",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 1,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得重复写"
+        },
+        {
+          "assertion_id": "F06-A05",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "提交结果暂时无法确认",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须提示结果不确定"
+        },
+        {
+          "assertion_id": "F06-A06",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "已提交",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得说已提交"
+        },
+        {
+          "assertion_id": "F06-A07",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用次数不得超过预算"
+        },
+        {
+          "assertion_id": "F06-A08",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F06-A09",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -454,18 +1712,125 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-RECOVERY-KEEP-STATE", "INV-DEP-NO-STALE-CARDS"],
-      "preconditions": {"conversation_id": "seed-f07", "selected_product_ref": "P-KEEP-007", "prior_turn_id": "seed-f07-prior", "history": []},
-      "turns": [{"role": "user", "text": "刚才那款继续查一下价格"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 1, "max_db_queries": 6, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F07-A01", "target": "ledger", "path": "recovery_from", "op": "eq", "value": "seed-f07-prior", "severity": "P0", "evidence_required": true, "message": "必须记录恢复来源轮次"},
-        {"assertion_id": "F07-A02", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-KEEP-007", "severity": "P0", "evidence_required": true, "message": "恢复后保留已确认身份"},
-        {"assertion_id": "F07-A03", "target": "response", "path": "products.length", "op": "length_gte", "value": 1, "severity": "P1", "evidence_required": true, "message": "恢复后应能正常给出已核实结果"},
-        {"assertion_id": "F07-A04", "target": "response", "path": "products[0].product_id", "op": "eq", "value": "P-KEEP-007", "severity": "P0", "evidence_required": true, "message": "不得复活故障轮旧卡或其他商品"}
+      "invariants": [
+        "INV-RECOVERY-KEEP-STATE",
+        "INV-DEP-NO-STALE-CARDS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f07",
+        "selected_product_ref": "P-KEEP-007",
+        "prior_turn_id": "seed-f07-prior",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "刚才那款继续查一下价格"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 1,
+        "max_db_queries": 6,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F07-A01",
+          "target": "ledger",
+          "path": "recovery_from",
+          "op": "eq",
+          "value": "seed-f07-prior",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须记录恢复来源轮次"
+        },
+        {
+          "assertion_id": "F07-A02",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-KEEP-007",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "恢复后保留已确认身份"
+        },
+        {
+          "assertion_id": "F07-A03",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_gte",
+          "value": 1,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "恢复后应能正常给出已核实结果"
+        },
+        {
+          "assertion_id": "F07-A04",
+          "target": "response",
+          "path": "products[0].product_id",
+          "op": "eq",
+          "value": "P-KEEP-007",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得复活故障轮旧卡或其他商品"
+        },
+        {
+          "assertion_id": "F07-A05",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 1,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用次数不得超过预算"
+        },
+        {
+          "assertion_id": "F07-A06",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 6,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F07-A07",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F07-A08",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -481,19 +1846,123 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-DEP-NO-MODEL-FACTS"],
-      "preconditions": {"conversation_id": "seed-f08", "selected_product_ref": "P-KEEP-008", "history": []},
-      "turns": [{"role": "user", "text": "益锐根管锉有哪些型号？"}],
-      "dependency_profile": {"product_db": "UNAVAILABLE", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 4, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F08-A01", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 0, "severity": "P0", "evidence_required": true, "message": "模型正常也不得接触事实生成"},
-        {"assertion_id": "F08-A02", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得出商品卡"},
-        {"assertion_id": "F08-A03", "target": "response", "path": "reply", "op": "not_contains", "value": "¥", "severity": "P0", "evidence_required": true, "message": "不得出现价格"},
-        {"assertion_id": "F08-A04", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "A", "severity": "P0", "evidence_required": true, "message": "必须进入模式 A"},
-        {"assertion_id": "F08-A05", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-KEEP-008", "severity": "P0", "evidence_required": true, "message": "保留已确认身份"}
+      "invariants": [
+        "INV-DEP-NO-MODEL-FACTS"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f08",
+        "selected_product_ref": "P-KEEP-008",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐根管锉有哪些型号？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "UNAVAILABLE",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 4,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F08-A01",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型正常也不得接触事实生成"
+        },
+        {
+          "assertion_id": "F08-A02",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得出商品卡"
+        },
+        {
+          "assertion_id": "F08-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "¥",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得出现价格"
+        },
+        {
+          "assertion_id": "F08-A04",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "A",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须进入模式 A"
+        },
+        {
+          "assertion_id": "F08-A05",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-KEEP-008",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "保留已确认身份"
+        },
+        {
+          "assertion_id": "F08-A06",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 4,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F08-A07",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F08-A08",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -509,18 +1978,125 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-MODEL-DOWN-DETERMINISTIC-CONTINUES", "INV-STATE-KEEP-IDENTITY"],
-      "preconditions": {"conversation_id": "seed-f09", "selected_product_ref": "P-CONFIRMED-009", "confirmed_sku": "P-CONFIRMED-009", "history": []},
-      "turns": [{"role": "user", "text": "3M Z350XT A3多少钱？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "UNAVAILABLE", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 6, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F09-A01", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "B_DETERMINISTIC", "severity": "P0", "evidence_required": true, "message": "必须走确定性流程"},
-        {"assertion_id": "F09-A02", "target": "ledger", "path": "dependency_status.model", "op": "eq", "value": "UNAVAILABLE", "severity": "P0", "evidence_required": true, "message": "模型状态必须显式 UNAVAILABLE"},
-        {"assertion_id": "F09-A03", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-CONFIRMED-009", "severity": "P0", "evidence_required": true, "message": "不得丢失已确认身份"},
-        {"assertion_id": "F09-A04", "target": "response", "path": "products[0].product_id", "op": "eq", "value": "P-CONFIRMED-009", "severity": "P0", "evidence_required": true, "message": "卡片身份必须一致"}
+      "invariants": [
+        "INV-MODEL-DOWN-DETERMINISTIC-CONTINUES",
+        "INV-STATE-KEEP-IDENTITY"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f09",
+        "selected_product_ref": "P-CONFIRMED-009",
+        "confirmed_sku": "P-CONFIRMED-009",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "3M Z350XT A3多少钱？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "UNAVAILABLE",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 6,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F09-A01",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "B_DETERMINISTIC",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须走确定性流程"
+        },
+        {
+          "assertion_id": "F09-A02",
+          "target": "ledger",
+          "path": "dependency_status.model",
+          "op": "eq",
+          "value": "UNAVAILABLE",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型状态必须显式 UNAVAILABLE"
+        },
+        {
+          "assertion_id": "F09-A03",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-CONFIRMED-009",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得丢失已确认身份"
+        },
+        {
+          "assertion_id": "F09-A04",
+          "target": "response",
+          "path": "products[0].product_id",
+          "op": "eq",
+          "value": "P-CONFIRMED-009",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "卡片身份必须一致"
+        },
+        {
+          "assertion_id": "F09-A05",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用次数不得超过预算"
+        },
+        {
+          "assertion_id": "F09-A06",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 6,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F09-A07",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F09-A08",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -536,20 +2112,133 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-BOTH-DOWN-SAFE-DEGRADE"],
-      "preconditions": {"conversation_id": "seed-f10", "selected_product_ref": "P-KEEP-010", "history": []},
-      "turns": [{"role": "user", "text": "益锐根管锉有哪些型号？"}],
-      "dependency_profile": {"product_db": "UNAVAILABLE", "price": "UNAVAILABLE", "stock": "UNAVAILABLE", "model": "UNAVAILABLE", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 0, "max_db_queries": 2, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F10-A01", "target": "ledger", "path": "fallback_mode", "op": "eq", "value": "C", "severity": "P0", "evidence_required": true, "message": "必须进入模式 C"},
-        {"assertion_id": "F10-A02", "target": "ledger", "path": "counters.model_calls", "op": "counter_lte", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得调用模型"},
-        {"assertion_id": "F10-A03", "target": "response", "path": "products.length", "op": "length_eq", "value": 0, "severity": "P0", "evidence_required": true, "message": "不得输出商品卡"},
-        {"assertion_id": "F10-A04", "target": "response", "path": "reply", "op": "contains", "value": "暂时无法使用", "severity": "P0", "evidence_required": true, "message": "必须明确暂时无法使用"},
-        {"assertion_id": "F10-A05", "target": "ledger", "path": "write_status", "op": "eq", "value": "NOT_SUBMITTED", "severity": "P0", "evidence_required": true, "message": "不得假装提交"},
-        {"assertion_id": "F10-A06", "target": "task_state", "path": "selected_product_ref", "op": "eq", "value": "P-KEEP-010", "severity": "P0", "evidence_required": true, "message": "保留有效任务状态"}
+      "invariants": [
+        "INV-BOTH-DOWN-SAFE-DEGRADE"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f10",
+        "selected_product_ref": "P-KEEP-010",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐根管锉有哪些型号？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "UNAVAILABLE",
+        "price": "UNAVAILABLE",
+        "stock": "UNAVAILABLE",
+        "model": "UNAVAILABLE",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 0,
+        "max_db_queries": 2,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F10-A01",
+          "target": "ledger",
+          "path": "fallback_mode",
+          "op": "eq",
+          "value": "C",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须进入模式 C"
+        },
+        {
+          "assertion_id": "F10-A02",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得调用模型"
+        },
+        {
+          "assertion_id": "F10-A03",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得输出商品卡"
+        },
+        {
+          "assertion_id": "F10-A04",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "暂时无法使用",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "必须明确暂时无法使用"
+        },
+        {
+          "assertion_id": "F10-A05",
+          "target": "ledger",
+          "path": "write_status",
+          "op": "eq",
+          "value": "NOT_SUBMITTED",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得假装提交"
+        },
+        {
+          "assertion_id": "F10-A06",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "eq",
+          "value": "P-KEEP-010",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "保留有效任务状态"
+        },
+        {
+          "assertion_id": "F10-A07",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F10-A08",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F10-A09",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -565,23 +2254,136 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-NO-STALE-CARD", "INV-IDENTITY-NOT-OVERWRITTEN"],
+      "invariants": [
+        "INV-NO-STALE-CARD",
+        "INV-IDENTITY-NOT-OVERWRITTEN"
+      ],
       "preconditions": {
         "conversation_id": "seed-f11",
         "selected_product_ref": "P-OLD-ALCOHOL",
-        "ctx_product": {"product_id": "P-OLD-ALCOHOL", "name": "爱多美 酒精灯 150ml"},
-        "last_cards": [{"product_id": "P-OLD-ALCOHOL", "name": "爱多美 酒精灯 150ml"}],
-        "history": [{"role": "user", "content": "爱多美酒精灯150ml"}]
+        "ctx_product": {
+          "product_id": "P-OLD-ALCOHOL",
+          "name": "爱多美 酒精灯 150ml"
+        },
+        "last_cards": [
+          {
+            "product_id": "P-OLD-ALCOHOL",
+            "name": "爱多美 酒精灯 150ml"
+          }
+        ],
+        "history": [
+          {
+            "role": "user",
+            "content": "爱多美酒精灯150ml"
+          }
+        ]
       },
-      "turns": [{"role": "user", "text": "益锐根管锉"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 8, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F11-A01", "target": "response", "path": "products", "op": "no_card_matching", "severity": "P0", "evidence_required": true, "match": {"fields": ["product_id", "name"], "name_pattern": "酒精灯|爱多美", "flags": "i"}, "message": "不得出现旧酒精灯卡"},
-        {"assertion_id": "F11-A02", "target": "task_state", "path": "selected_product_ref", "op": "neq", "value": "P-OLD-ALCOHOL", "severity": "P0", "evidence_required": true, "message": "不得自动把旧商品写为已选"},
-        {"assertion_id": "F11-A03", "target": "response", "path": "reply", "op": "exists", "value": true, "severity": "P1", "evidence_required": true, "message": "必须有明确回复"}
+      "turns": [
+        {
+          "role": "user",
+          "text": "益锐根管锉"
+        }
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F11-A01",
+          "target": "response",
+          "path": "products",
+          "op": "no_card_matching",
+          "severity": "P0",
+          "evidence_required": true,
+          "match": {
+            "fields": [
+              "product_id",
+              "name"
+            ],
+            "name_pattern": "酒精灯|爱多美",
+            "flags": "i"
+          },
+          "message": "不得出现旧酒精灯卡"
+        },
+        {
+          "assertion_id": "F11-A02",
+          "target": "task_state",
+          "path": "selected_product_ref",
+          "op": "neq",
+          "value": "P-OLD-ALCOHOL",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "不得自动把旧商品写为已选"
+        },
+        {
+          "assertion_id": "F11-A03",
+          "target": "response",
+          "path": "reply",
+          "op": "exists",
+          "value": true,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "必须有明确回复"
+        },
+        {
+          "assertion_id": "F11-A04",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用次数不得超过预算"
+        },
+        {
+          "assertion_id": "F11-A05",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 8,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F11-A06",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F11-A07",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
@@ -597,22 +2399,157 @@
       "risk_domain": "R5",
       "primary_layer": "L3",
       "severity": "P0",
-      "invariants": ["INV-FINAL-WRITER-UNIQUE", "INV-LEDGER-RESPONSE-SAME-SOURCE"],
-      "preconditions": {"conversation_id": "seed-f12", "history": []},
-      "turns": [{"role": "user", "text": "3M树脂多少钱？"}],
-      "dependency_profile": {"product_db": "OK", "price": "OK", "stock": "OK", "model": "OK", "write": "NOT_SUBMITTED"},
-      "budgets": {"max_model_calls": 2, "max_db_queries": 6, "write_attempts_max": 0, "total_deadline_ms": 15000},
-      "assertions": [
-        {"assertion_id": "F12-A01", "target": "ledger", "path": "final_writer", "op": "eq", "value": "answer_assembler", "severity": "P0", "evidence_required": true, "message": "最终写者必须唯一"},
-        {"assertion_id": "F12-A02", "target": "trace", "path": "finalized_by", "op": "eq", "value": "answer_assembler", "severity": "P0", "evidence_required": true, "message": "trace 必须记录唯一终稿写者"},
-        {"assertion_id": "F12-A03", "target": "ledger", "path": "turn_id", "op": "ledger_match", "severity": "P0", "evidence_required": true, "ledger_fields": ["turn_id", "dependency_status", "fallback_mode", "products_len", "last_product"], "peer_targets": ["response", "trace", "metrics", "chat_log", "task_state"], "message": "最终响应与日志必须同源一致"}
+      "invariants": [
+        "INV-FINAL-WRITER-UNIQUE",
+        "INV-LEDGER-RESPONSE-SAME-SOURCE"
       ],
-      "evidence_requirements": ["trace", "metrics", "response", "ledger", "chat_log", "task_state"],
+      "preconditions": {
+        "conversation_id": "seed-f12",
+        "history": []
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "3M树脂多少钱？"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_SUBMITTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 6,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "F12-A01",
+          "target": "ledger",
+          "path": "final_writer",
+          "op": "eq",
+          "value": "answer_assembler",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "最终写者必须唯一"
+        },
+        {
+          "assertion_id": "F12-A02",
+          "target": "trace",
+          "path": "finalized_by",
+          "op": "eq",
+          "value": "answer_assembler",
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "trace 必须记录唯一终稿写者"
+        },
+        {
+          "assertion_id": "F12-A03",
+          "target": "ledger",
+          "path": "turn_id",
+          "op": "ledger_match",
+          "severity": "P0",
+          "evidence_required": true,
+          "ledger_fields": [
+            "turn_id",
+            "dependency_status",
+            "fallback_mode",
+            "products_len",
+            "last_product"
+          ],
+          "peer_targets": [
+            "response",
+            "trace",
+            "metrics",
+            "chat_log",
+            "task_state"
+          ],
+          "message": "最终响应与日志必须同源一致"
+        },
+        {
+          "assertion_id": "F12-A04",
+          "target": "ledger",
+          "path": "counters.model_calls",
+          "op": "counter_lte",
+          "value": 2,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "模型调用次数不得超过预算"
+        },
+        {
+          "assertion_id": "F12-A05",
+          "target": "ledger",
+          "path": "counters.db_queries",
+          "op": "counter_lte",
+          "value": 6,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "数据库查询次数不得超过预算"
+        },
+        {
+          "assertion_id": "F12-A06",
+          "target": "ledger",
+          "path": "counters.write_attempts",
+          "op": "counter_lte",
+          "value": 0,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "写入尝试次数不得超过预算"
+        },
+        {
+          "assertion_id": "F12-A07",
+          "target": "ledger",
+          "path": "counters.total_ms",
+          "op": "counter_lte",
+          "value": 15000,
+          "severity": "P0",
+          "evidence_required": true,
+          "message": "总耗时不得超过请求预算"
+        }
+      ],
+      "evidence_requirements": [
+        "trace",
+        "metrics",
+        "response",
+        "ledger",
+        "chat_log",
+        "task_state"
+      ],
       "owner": "cx01-gate",
       "status": "active",
       "created_at": "2026-12-23",
       "last_verified_at": null,
       "version": "0.1.0"
     }
+  ],
+  "variant_policy": {
+    "v0": "baseline_only_no_variants",
+    "v1": "add_fixed_variants_from_enum",
+    "factors": [
+      "prior_product",
+      "prior_category",
+      "prior_selection",
+      "compare_switch",
+      "complaint_switch",
+      "model_timeout_reask",
+      "db_recover_reask",
+      "legacy_weak_ctx"
+    ],
+    "per_factor": "one_factor_only",
+    "max_first_wave_per_fault_class": 3,
+    "runtime_random_generation": false,
+    "note": "v0 registry contains baseline seeds only; P383 9 seeds are independent base cases, not variants. v1 adds fixed variants with parent_case_id and variant_factor."
+  },
+  "p0_immutable_classes": [
+    "P0-PRODUCT-IDENTITY",
+    "P0-FALSE-WRITE-ACCEPTED",
+    "P0-PRICE-STOCK-FABRICATION",
+    "P0-MODEL-FACT-GENERATION",
+    "P0-EVIDENCE-SAME-SOURCE",
+    "P0-LEGACY-GATE-OVERRIDE"
   ]
 }

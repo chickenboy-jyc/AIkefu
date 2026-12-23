@@ -118,6 +118,13 @@
 - **表现**：说明和实现不一致，下一轮“发我链接”又把旧商品复活。
 - **现在的约束**：唯一卡兜底如果写入 `TaskState`，必须记录 `selection_source`；用下一轮“发我链接”等回归确认不会复活旧商品；这类行为归 R2/上下文身份，不靠口头说明。
 
+### 22. 把 JSON 校验通过当成“门禁可执行”
+
+- **表现**：案例能解析、ID 唯一、severity 对得上，就以为首批可以冻结；实际断言没做逐条编译，证据源也没有 `turn_id` 适配器，等 runner 上线才发现大面积 fail。
+- **这次的检查**：补了 `ASSERTION-COMPILE-DRYRUN-v0`，逐条输出 `target/path/op/expected/evidence_required/compile_result/evidence_source/evidence_status`；同时给 F01–F12 补齐四条 `counter_lte`，把断言从 97 条补到 136 条。
+- **结果**：136/136 编译通过、P0 六类模式违规 0；但当前证据可用 0/136，21/21 case 是 `pending_evidence`。`pending_evidence` 是阻断状态，不是 pass，也不是 skip。
+- **现在的约束**：冻结前必须做编译 dry-run；证据适配器未就绪只能标 `pending_evidence`，不能写成通过；`FaultLedger`、`ai_chat_logs.turn_id` 适配器、`TaskState` 隔离快照、`context_trace`/`metrics` 的 `turn_id` 关联逐个验收后再转 READY。
+
 ## 一句话
 
 这些坑的共同点不是“某个分支写错了”，而是**只修表现、不修结构；只看最终返回、不看状态和证据；只写文档、不写成门禁**。所以 v0 的核心不是多跑测试，而是把 P0、断言、证据、故障关闭、调用预算、同源日志、门禁自身故障全部变成不可绕过的约束。

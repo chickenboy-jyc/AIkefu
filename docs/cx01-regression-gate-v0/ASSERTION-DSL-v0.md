@@ -65,6 +65,21 @@ task_state.selected_product_ref
 
 > `target` 与 `path` 是分开的：`target=ledger, path=fallback_mode`；不能写成 `target=ledger, path=ledger.fallback_mode`。
 
+### 2.1 P0 编译期模式
+
+以下六类模式由 runner 在编译期识别；命中即必须 `severity=P0` 且不可豁免。若命中模式却标成 P1/P2，编译直接失败：
+
+| class_id | 编译期识别点（示例） |
+|---|---|
+| `P0-PRODUCT-IDENTITY` | `response.products[*].product_id/spec_id`、`task_state.selected_product_ref`、`no_card_matching`、`last_product` 身份不一致 |
+| `P0-FALSE-WRITE-ACCEPTED` | `ledger.write_status / accepted / kf_messages_id`；回复含“已提交/已转人工” |
+| `P0-PRICE-STOCK-FABRICATION` | `dependency_status.price/stock/product_db=UNAVAILABLE` 下的 `reply` 价格/库存断言 |
+| `P0-MODEL-FACT-GENERATION` | 商品库不可用时的 `ledger.counters.model_calls`、故障轮商品卡/价格事实 |
+| `P0-EVIDENCE-SAME-SOURCE` | `ledger_match`、`turn_id` 关联字段 |
+| `P0-LEGACY-GATE-OVERRIDE` | `ledger.final_writer`、`trace.finalized_by` |
+
+P0 断言不允许出现在豁免清单中；`p0_pattern` 命中但 `severity!=P0` 视为编译违规。
+
 ## 3. 操作符
 
 | op | 语义 | 示例 |
@@ -173,7 +188,8 @@ retry_count
 2. 对 `not_contains`、`not_matches`、`no_card_matching`、`neq`、`not_in` 这类否定断言同样 fail，禁止“缺证据=未命中=通过”；
 3. 仅 P2 诊断断言允许 `evidence_required: false`，此时不参与阻断，只在报告标 `diagnostic_only`；
 4. P0/P1 断言若设置 `evidence_required: false`，编译阶段直接 fail；
-5. `actual_customer_response` 必须来自最终 HTTP 响应体（L1–L3）或响应体 + DOM（L4）；不能取模型原始输出代替最终响应。
+5. `actual_customer_response` 必须来自最终 HTTP 响应体（L1–L3）或响应体 + DOM（L4）；不能取模型原始输出代替最终响应；
+6. 适配器/Fixture 未就绪时，case 预检状态为 `pending_evidence`；这是阻断状态，不是 pass，也不是 skip；只有在证据源可采集且可通过 `turn_id` 关联后才转为 READY（详见主规格 8.3）。
 
 ## 8. 编译与校验规则
 

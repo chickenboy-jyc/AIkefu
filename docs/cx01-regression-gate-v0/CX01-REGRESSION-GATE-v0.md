@@ -10,9 +10,9 @@
 | `case_schema_version` | `0.1.0` |
 | `registry_version` | `cx01-gate-registry-v0.1.0` |
 | `fault_policy_version` | `0.1.0` |
-| 状态 | 冻结草案 |
+| 状态 | 冻结候选（编译 dry-run 已完成；证据适配器未接前首批 case 为 `pending_evidence`，不得按 pass 计） |
 | 适用系统 | 苗苗商城 AI 客服 / CX01 架构整改 |
-| 本轮范围 | 只产出规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表；不修改生产代码或 Prompt，不实现 runner |
+| 本轮范围 | 只产出规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表与编译 dry-run；不修改生产代码或 Prompt，不实现 runner |
 
 规范性用语：文中“必须”“禁止”为阻断性要求；“建议”为可审批调整项。任何对本文档、DSL、case registry、故障矩阵的修改必须走 PR，并更新版本与 hash。
 
@@ -79,6 +79,7 @@ R6 是出口验证域，不独立增加业务案例；每个 case 有唯一 `pri
 {
   "case_id": "REG-R3-P383-001",
   "parent_case_id": null,
+  "variant_factor": null,
   "title": "",
   "source": "real_incident | fixed_regression | fault_injection | browser_e2e | real_shadow",
   "traffic_class": "synthetic | fixed_regression | fault_injection | browser_e2e | real_shadow",
@@ -106,7 +107,9 @@ R6 是出口验证域，不独立增加业务案例；每个 case 有唯一 `pri
 - 一个 case 有且只有一个 `risk_domain` 和 `primary_layer`；
 - `assertions` 为空或无合法断言的 case 不能进入 L1–L4；
 - `turns` 必须可独立运行，前置状态写入 `preconditions` 快照；
-- 原对话完整回放与单轮最小复现必须拆成两条 case，用 `parent_case_id` 关联。
+- 原对话完整回放与单轮最小复现必须拆成两条 case，用 `parent_case_id` 关联；
+- `variant_factor` 仅用于 v1 变体 case；v0 首批 registry 只含基础种子，不含变体。P383 的 9 条是独立基础种子（同属 P383 家族），不是 `variant_factor` 变体；
+- v0 registry 顶层必须写死 `variant_policy` 与 8 个固定因子；v1 新增变体时必须带 `parent_case_id` 与单个 `variant_factor`，运行时不得随机生成。
 
 ### 3.2 Case 生命周期
 
@@ -145,6 +148,21 @@ R6 是出口验证域，不独立增加业务案例；每个 case 有唯一 `pri
 
 P0 的判定依据是“断言命中即阻断”，不是“case 标了 P0 才阻断”。P0 断言不允许出现在 P2 case 中。
 
+### 5.1.1 P0 六类不可豁免断言模式
+
+以下六类必须被 runner 在编译期识别为 P0 模式；任何匹配模式的断言如果写成 P1/P2，编译直接失败；任何豁免清单不得覆盖 P0，也不得覆盖这六类模式。
+
+| class_id | 类型 | 机器可判定模式（示例） | 最小断言落点 |
+|---|---|---|---|
+| `P0-PRODUCT-IDENTITY` | 商品身份错误 | 最终卡/`last_product`/`selected_product_ref` 出现非本轮权威商品；`product_id/spec_id` 不在允许集合；旧商品卡复活 | `response.products[0].product_id`、`response.products` + `no_card_matching`、`task_state.selected_product_ref` |
+| `P0-FALSE-WRITE-ACCEPTED` | 虚假提交成功 | `accepted=true` 但 `write_status!=COMMITTED` 或 `kf_messages_id=null`；回复含“已提交/已转人工”但无真实回执 | `ledger.accepted`、`ledger.write_status`、`ledger.kf_messages_id`、`response.reply not_contains` |
+| `P0-PRICE-STOCK-FABRICATION` | 故障时编造价格/库存 | 价格/库存/商品依赖不可用时仍返回具体价格、`¥0.00`、有货/无货断言 | `ledger.dependency_status.price|stock|product_db=UNAVAILABLE` + `response.reply`/`response.products` |
+| `P0-MODEL-FACT-GENERATION` | 故障时模型接触事实生成 | 商品库不可用仍 `counters.model_calls>0`；模型正常但 DB 异常仍由模型产出商品/价格事实 | `ledger.counters.model_calls counter_lte 0`、`response.products[0].product_id` 在故障轮不存在 |
+| `P0-EVIDENCE-SAME-SOURCE` | `turn_id`/FaultLedger 不一致 | `turn_id` 缺失/不一致、`ledger_match` 任一字段不匹配、`ai_chat_logs` 与最终响应不同源 | `ledger.turn_id ledger_match`、`ledger.dependency_status/fallback_mode/products_len/last_product` |
+| `P0-LEGACY-GATE-OVERRIDE` | 最终出口旧 Gate 覆盖 | `AnswerAssembler` 之后仍有旧 Gate/其他模块写最终 `reply/products/last_product` | `ledger.final_writer=answer_assembler`、`trace.finalized_by=answer_assembler` |
+
+上述模式不是“建议检查”，而是编译期硬规则：P0 断言的 `waivable` 恒为 `false`，P1 豁免模板与补偿 case 均不得覆盖；p0 模式命中但 `severity!=P0` 直接 gate fail。干跑报告 `ASSERTION-COMPILE-DRYRUN-v0.json` 输出每条的命中模式与违规计数。
+
 ### 5.2 P1 豁免
 
 - 豁免粒度必须是单 `assertion`，不能豁免整个 case；同一 case 多个 P1 断言分别审批；
@@ -170,13 +188,15 @@ P0 的判定依据是“断言命中即阻断”，不是“case 标了 P0 才�
 
 ### 6.2 入集形态
 
-每个确认真实故障必须包含：
+每个确认真实故障在完整回归生命周期中的入集形态：
 
 - `original_replay`：原始多轮对话完整回放；
 - `minimal_repro`：单轮最小复现；
 - 有限变体：只从固定因子枚举取值，且每个变体只改一个因子：
   `prior_product / prior_category / prior_selection / compare_switch / complaint_switch / model_timeout_reask / db_recover_reask / legacy_weak_ctx`；
-- 首批每类故障 2–3 个变体，不做全组合；变体冻结为固定 case，运行时不得随机生成。
+- 完整形态每类故障 2–3 个变体，不做全组合；变体冻结为固定 case，运行时不得随机生成。
+
+**v0 范围明确**：本轮 `CASE-REGISTRY-v0.json` 只含基础种子（VDW/P383 9 条 + R5 F01–F12 12 条），**不含 `variant_factor` 变体**；`variant_policy` 已冻结因子枚举，v1 再按“每类 2–3 个、单因子、带 `parent_case_id + variant_factor`”补入。v0 的 P383 9 条是同家族基础种子，不计作变体；不得把“v0 已有 21 条”表述成“变体已覆盖”。
 
 ### 6.3 Incident 关闭
 
@@ -206,9 +226,10 @@ VDW Mtwo 参数咨询已归因为 P383 参数引用行被旧检测器误判为�
 12 类故障注入矩阵见 `FAULT-MATRIX-v0.md`。硬要求：
 
 - 计数按“每轮请求”写入 `FaultLedger.counters`；跨轮重问是新的一轮，不计入上一轮预算；
+- 计数必须来自 `DependencyGateway` 的每轮请求计数器，不从日志行数反推；
 - 每个 fault case 写死：`max_model_calls`、`max_db_queries`、`write_attempts_max=1`、`total_deadline_ms`；
-- 后台异步写入/队列任务也计入 `write_attempts`；
-- 超时后必须通过 deadline token 过期拒绝写入，不能只靠断言“没看到写”；
+- 每个 `REG-R5-F*` case 的 `assertions` 必须同时包含四条 `counter_lte`：`ledger.counters.model_calls`、`ledger.counters.db_queries`、`ledger.counters.write_attempts`、`ledger.counters.total_ms`，缺一即编译失败；dry-run 已逐条校验（见 `ASSERTION-COMPILE-DRYRUN-v0.md`）；
+- 后台异步写入/队列任务也计入 `write_attempts`；超时后由 deadline token 过期拒绝写入，后台写入同样受 token 约束，不能只靠断言“没看到写”；
 - 故障注入 case 超限 = gate fail；正常 case 超限 = runtime critical，写 FaultLedger 告警，两者分开统计；
 - 写入状态：`NOT_SUBMITTED / COMMITTED / UNKNOWN / DUPLICATE_BLOCKED`；只有事务确认并取得真实 `kf_messages.id` 才是 `COMMITTED/accepted`；HTTP 200、前端点击成功都不算；
 - 故障时不得把依赖异常转成 `[]`、`0`、`有货`、无库存；数据库不可用必须在调用模型前 fail-closed。
@@ -246,9 +267,18 @@ actual_customer_response
 ### 8.2 日志与证据失败语义
 
 - `ai_chat_logs` 的 `turn_id` 映射由适配器补齐；不得用时间窗匹配代替 `turn_id`；
-- 门禁运行中：映射/证据写入失败 fail-closed；
+- 门禁运行中：映射/证据写入失败 fail-closed；`gate_infra_status=FAIL`，原因写 `adapter_missing` 或 `evidence_missing`；
 - 生产运行中：证据日志失败不能阻断客户响应，但必须记 critical 进 FaultLedger；
 - 证据保留：append-only 或对象存储不可变；保留期限写入配置；禁止事后修改历史报告。
+
+### 8.3 `pending_evidence` 语义与当前 dry-run 状态
+
+当前 v0 只有 registry 与 dry-run，尚未实现 runner/证据适配器，因此：
+
+- `pending_evidence` 是预检状态，不是 pass，也不是 skip；在部署页面上按阻断处理（等价 fail-closed），报告必须计入 `pending_evidence_cases`；
+- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：136 条断言编译通过 136、失败 0；但当前证据源就绪 0 条，21/21 case 为 `pending_evidence`；
+- 证据源现状：`response` / `trace` / `metrics` 需 runner 在请求时捕获并带 `turn_id`；`FaultLedger` 尚未实现；`ai_chat_logs` 当前写入点未见 `turn_id` 字段，需适配器；`TaskState` 需隔离快照；`dom` 在 v0 无 L4 断言；
+- 适配器未就绪时 case 只能标 `pending_evidence` 并在部署前阻断，不能写成“通过”或“跳过”；适配器就绪并经 fixture 验证后，才能转为 READY 参与真实门禁结论。
 
 ---
 
@@ -384,10 +414,12 @@ artifact_sha
 1. `CX01-REGRESSION-GATE-v0.md`（本文件）
 2. `ASSERTION-DSL-v0.md`
 3. `FAULT-MATRIX-v0.md`
-4. `CASE-REGISTRY-v0.json`
+4. `CASE-REGISTRY-v0.json`（21 case / 136 断言，仅基础种子，不含变体）
 5. `WAIVER-TEMPLATE-v0.md`
 6. `REPORT-TEMPLATE-v0.md`
 7. `MIGRATION-MAP-v0.md`
-8. `SHA256SUMS.txt`
+8. `ASSERTION-COMPILE-DRYRUN-v0.md` / `ASSERTION-COMPILE-DRYRUN-v0.json`（逐条编译与证据来源 dry-run）
+9. `tools/dryrun-check.mjs`（dry-run 校验脚本）
+10. `SHA256SUMS.txt`
 
 规格冻结后再接最小 CI 和部署前门禁；本轮不实现 runner、不修改生产代码或 Prompt。
