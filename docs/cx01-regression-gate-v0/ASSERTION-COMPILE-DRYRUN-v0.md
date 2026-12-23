@@ -9,6 +9,9 @@
 
 | 指标 | 结果 |
 |---|---|
+| `gate_status` | `SPEC_FROZEN_GATE_PENDING` |
+| `gate_mode` | `GATE_NOT_ENABLED` |
+| `deployment_decision` | `NOT_APPLIED` |
 | case 总数 | 21 |
 | 断言总数 | 136（P0 130 / P1 6） |
 | 编译通过 | 136 |
@@ -16,9 +19,11 @@
 | 全局错误 | 0 |
 | `evidence_required=true` | 136 / 136 |
 | 当前证据可用 | 0 / 136 |
+| 当前可执行断言 | 0 / 136（可执行性 0%） |
 | 当前 `pending_evidence` case | 21 / 21 |
+| 风险域重复计数 case | 0 |
 
-结论：**格式与 DSL 编译层面 136/136 通过；但运行时证据源尚未接好，首批 case 目前全部是 `pending_evidence`。按 v0 规则，`pending_evidence` 是阻断状态，不是 pass，也不是 skip。**
+结论：**规格已冻结，但门禁未启用。格式与 DSL 编译层面 136/136 通过；证据可用 0/136、21/21 case 为 `pending_evidence`，当前可执行性为 0。整体状态是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`，不是门禁通过。**
 
 本轮新增/补齐后断言从 97 条变为 136 条，主要原因是给全部 12 个 R5 故障 case 补齐了四类预算断言：
 
@@ -82,9 +87,10 @@ P0 断言 `waivable` 恒为 false，六类模式不允许被 P1 豁免覆盖。
 
 逐条字段（`assertion_id / target / path / op / expected / evidence_required / p0_pattern_classes / assertion_hash / evidence_source / evidence_status / compile_result / compile_errors`）见 `ASSERTION-COMPILE-DRYRUN-v0.json`。
 
-## 5. 冻结前仍需确认
+## 5. 启用前仍需完成（冻结 ≠ 启用）
 
-1. 证据适配器与 `FaultLedger` 落地顺序：先 `response/trace/metrics/task_state` 还是先 `FaultLedger`；
-2. `ai_chat_logs.turn_id` 适配器写入失败时，门禁 `gate_infra_status=FAIL` 与生产 critical 日志的验收样例；
-3. 变体 v1 的排期：v0 明确不含变体，因子枚举表已冻结；v1 每类故障 2–3 个变体，先不铺全组合；
-4. 以上完成后才能把状态从“冻结候选”改为真正冻结，再接最小 CI（L1 全量 + L2 种子 + L3 关键故障）与部署前门禁。
+1. 先补 `turn_id` 贯穿：`ai_chat_logs`、`context_trace`、`p1-metrics`、`FaultLedger` 四个出口同一轮同一 `turn_id`；
+2. 再实现 `FaultLedger` 最小版（`turn_id / dependency_status / fallback_mode / AnswerResult 摘要 / actual_customer_response 摘要`）；
+3. 再做 fixture 同源验证，逐项把 `evidence_available` 从 0/136 提升；
+4. P0 断言证据可得率 100%、F01–F12 有 FaultLedger 证据、fixture 同源通过后，才从 `SPEC_FROZEN_GATE_PENDING` 切到 `GATE_ENABLED`；
+5. 过渡期 CI 采用方案 A（`TRANSITION-CI-PLAN-v0.md`）：只跑编译/hash/P0 枚举检查，不阻断合并，报告标 `GATE_NOT_ENABLED`。

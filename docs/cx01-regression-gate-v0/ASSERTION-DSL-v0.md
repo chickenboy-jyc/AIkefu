@@ -1,7 +1,7 @@
 # CX01 断言 DSL v0
 
 - `dsl_version`: `0.1.0`
-- `status`: 冻结草案
+- `status`: SPEC_FROZEN_GATE_PENDING
 - 用途：把 case 的期望/禁止断言编译为机器可判定检查，禁止用自然语言描述代替断言。
 
 ## 1. 断言对象
@@ -189,7 +189,8 @@ retry_count
 3. 仅 P2 诊断断言允许 `evidence_required: false`，此时不参与阻断，只在报告标 `diagnostic_only`；
 4. P0/P1 断言若设置 `evidence_required: false`，编译阶段直接 fail；
 5. `actual_customer_response` 必须来自最终 HTTP 响应体（L1–L3）或响应体 + DOM（L4）；不能取模型原始输出代替最终响应；
-6. 适配器/Fixture 未就绪时，case 预检状态为 `pending_evidence`；这是阻断状态，不是 pass，也不是 skip；只有在证据源可采集且可通过 `turn_id` 关联后才转为 READY（详见主规格 8.3）。
+6. 适配器/Fixture 未就绪时，case 预检状态为 `pending_evidence`；这是阻断状态，不是 pass，也不是 skip；只有在证据源可采集且可通过 `turn_id` 关联后才转为 READY（详见主规格 8.3）；
+7. `evidence_required=true` 但证据源未接入时，runner 必须 fail-closed 并输出 `missing_evidence_source`，不输出 `assertion_failed`；整体状态记 `BLOCKED_EVIDENCE`，与业务断言失败分开归因。
 
 ## 8. 编译与校验规则
 

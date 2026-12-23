@@ -146,12 +146,29 @@ const casePreflight = registry.cases.map(c => {
   };
 });
 
+const casesReady = casePreflight.filter(c => c.preflight_status === 'READY').length;
+const evidenceAvailable = rows.filter(r => r.evidence_available_now === true).length;
+const executableAssertions = rows.filter(r => r.compile_result === 'PASS' && r.evidence_available_now === true).length;
+const gateStatus = casesReady === registry.cases.length ? 'GATE_ENABLED_CANDIDATE' : 'SPEC_FROZEN_GATE_PENDING';
+const gateMode = gateStatus === 'GATE_ENABLED_CANDIDATE' ? 'GATE_ENABLED' : 'GATE_NOT_ENABLED';
+const duplicateRiskDomainCases = [];
+const domainsByCase = new Map();
+for (const c of registry.cases) {
+  if (!domainsByCase.has(c.case_id)) domainsByCase.set(c.case_id, new Set());
+  domainsByCase.get(c.case_id).add(c.risk_domain);
+}
+for (const [caseId, domains] of domainsByCase) if (domains.size > 1) duplicateRiskDomainCases.push(caseId);
+
 const report = {
   schema_version: '0.1.0',
   registry_version: registry.registry_version,
   spec_version: registry.spec_version,
   dsl_version: registry.dsl_version,
   fault_policy_version: registry.fault_policy_version,
+  gate_status: gateStatus,
+  gate_mode: gateMode,
+  deployment_decision: gateStatus === 'SPEC_FROZEN_GATE_PENDING' ? 'NOT_APPLIED' : 'PENDING',
+  ci_result: failed.length === 0 && errorsGlobal.length === 0 ? 'PASS_COMPILE_ONLY' : 'FAIL_COMPILE',
   variant_policy: registry.variant_policy ?? null,
   p0_immutable_classes: registry.p0_immutable_classes ?? [],
   generated_at: new Date().toISOString(),
@@ -163,10 +180,13 @@ const report = {
     p0_assertions: p0.length,
     p1_assertions: p1.length,
     evidence_required_true: rows.filter(r => r.evidence_required === true).length,
-    evidence_available_now: rows.filter(r => r.evidence_available_now === true).length,
-    evidence_pending: rows.filter(r => r.evidence_available_now !== true).length,
-    cases_ready: casePreflight.filter(c => c.preflight_status === 'READY').length,
+    evidence_available_now: evidenceAvailable,
+    evidence_pending: rows.length - evidenceAvailable,
+    cases_ready: casesReady,
     cases_pending_evidence: casePreflight.filter(c => c.preflight_status === 'pending_evidence').length,
+    executable_assertions: executableAssertions,
+    executability_pct: rows.length === 0 ? 0 : Number(((executableAssertions / rows.length) * 100).toFixed(2)),
+    duplicate_risk_domain_cases: duplicateRiskDomainCases,
     global_errors: errorsGlobal
   },
   evidence_source_status: {
@@ -190,5 +210,5 @@ const report = {
 };
 
 fs.writeFileSync(outPath, JSON.stringify(report, null, 2) + '\n', 'utf8');
-console.log(JSON.stringify(report.summary, null, 2));
+console.log(JSON.stringify({ gate_status: report.gate_status, gate_mode: report.gate_mode, ...report.summary }, null, 2));
 if (failed.length > 0 || errorsGlobal.length > 0) process.exit(1);

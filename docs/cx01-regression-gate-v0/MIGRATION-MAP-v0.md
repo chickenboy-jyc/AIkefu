@@ -1,7 +1,7 @@
 # CX01 现有回归迁移映射 v0
 
 - `registry_version`: `cx01-gate-registry-v0.1.0`
-- 状态：冻结草案
+- 状态：SPEC_FROZEN_GATE_PENDING
 - 目的：把现有零散测试映射到 `R1–R4 / L2` 与 `R6 / L4`，避免重复计数、避免旧测试与新门禁两套口径。
 
 ## 1. 迁移总规则
@@ -61,6 +61,7 @@ VDW/P383 关键断言：`products.length=0`、`p383_param_hit=true`、`clear_gat
 ## 5. 去重规则
 
 1. 同一输入/同一根因只保留一个主 case；变体挂在 `parent_case_id` 下；
+2. **机器检查**：registry 中同一 `case_id` 只能出现一次且只有一个 `risk_domain`/`primary_layer`；`dryrun-check` 输出 `duplicate_risk_domain_cases`，非空即失败；迁移映射里的重复主域也必须拆开或标 `legacy_only`；
 2. 一个 case 只有一个 `primary_domain`；例如 VDW/P383 属于 R3，不因涉及参数问答再计一次 R1；
 3. 浏览器 L4 只验证出口一致性，不再挂一个 R1 业务 case 计数；
 4. 故障注入只计入 R5/L3，不把正常业务断言重复累加；

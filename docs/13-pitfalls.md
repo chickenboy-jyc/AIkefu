@@ -125,6 +125,13 @@
 - **结果**：136/136 编译通过、P0 六类模式违规 0；但当前证据可用 0/136，21/21 case 是 `pending_evidence`。`pending_evidence` 是阻断状态，不是 pass，也不是 skip。
 - **现在的约束**：冻结前必须做编译 dry-run；证据适配器未就绪只能标 `pending_evidence`，不能写成通过；`FaultLedger`、`ai_chat_logs.turn_id` 适配器、`TaskState` 隔离快照、`context_trace`/`metrics` 的 `turn_id` 关联逐个验收后再转 READY。
 
+### 23. 把“规格冻结”当成“门禁启用”
+
+- **表现**：136/136 编译通过后，很容易顺手写成“门禁通过”或直接把 L1–L3 接 CI 阻断所有 PR；但实际证据可用 0/136、21/21 `pending_evidence`，一接 CI 就全红，或者有人把 `pending_evidence` 当“没跑就算过”。
+- **现在的约束**：拆成 `SPEC_FROZEN_GATE_PENDING` 和 `GATE_ENABLED` 两个里程碑；当前门禁可执行性 0%，整体状态 `BLOCKED_EVIDENCE`，不是 `PASS` 也不是 `FAIL`。
+- **过渡期**：采用方案 A，只跑编译/hash/P0 枚举检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED`；证据未接入的输出 `missing_evidence_source`，不误报为 `assertion_failed`。
+- **启用顺序**：`turn_id` 贯穿 → FaultLedger 最小版 → fixture 同源验证 → P0 证据 100% → 才切 `GATE_ENABLED`。
+
 ## 一句话
 
 这些坑的共同点不是“某个分支写错了”，而是**只修表现、不修结构；只看最终返回、不看状态和证据；只写文档、不写成门禁**。所以 v0 的核心不是多跑测试，而是把 P0、断言、证据、故障关闭、调用预算、同源日志、门禁自身故障全部变成不可绕过的约束。

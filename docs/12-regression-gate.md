@@ -1,7 +1,7 @@
 # 12 · CX01 回归门禁 v0
 
 - 日期：2026-12-23
-- 状态：冻结草案（只产规格、DSL、种子、模板、迁移映射；不实现 runner，不改生产代码/Prompt）
+- 状态：`SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；证据可用 0/136、21/21 `pending_evidence`、可执行性 0%；不实现 runner，不改生产代码/Prompt）
 - 版本：`spec_version=0.1.0` / `dsl_version=0.1.0` / `case_schema_version=0.1.0` / `registry_version=cx01-gate-registry-v0.1.0` / `fault_policy_version=0.1.0`
 
 ## 为什么做
@@ -9,6 +9,13 @@
 前面反复出现同类问题：上下文漂移修一个返回分支又换形式回来；P383 参数引用行被误判成商品行导致空卡 critical；故障时容易把“数据库异常”伪装成“没商品/零价/无库存”，或者让模型补事实；留言 COMMIT 响应丢失时容易把“不确定”说成“已提交”。
 
 这套门禁不解决“怎么多跑测试”，只解决一件事：**任何已知错误不得进入下一次上线；任何门禁结论都必须可被机器复核。**
+
+## 冻结 ≠ 启用
+
+- `SPEC_FROZEN_GATE_PENDING`：规格、DSL、136 断言、P0 六类枚举、变体策略、调用预算、环境隔离全部冻结；但证据适配器未接，门禁未启用。
+- `GATE_ENABLED`：需 `turn_id` 贯穿、FaultLedger 最小版、fixture 同源验证完成，且 P0 断言证据可得率 100%。
+- **136/136 编译通过只证明可编译，不代表门禁可执行。** 当前证据可用 0/136，可执行性 0%，整体状态为 `BLOCKED_EVIDENCE`，不是 `PASS`，也不是 `FAIL`。
+- 过渡期 CI 按方案 A（[TRANSITION-CI-PLAN-v0.md](cx01-regression-gate-v0/TRANSITION-CI-PLAN-v0.md)）：只跑编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED`。
 
 ## 六个风险域
 
@@ -59,6 +66,7 @@
 - [报告模板](cx01-regression-gate-v0/REPORT-TEMPLATE-v0.md)
 - [迁移映射表](cx01-regression-gate-v0/MIGRATION-MAP-v0.md)
 - [断言编译 dry-run 报告](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.md)
+- [过渡期 CI 方案 v0](cx01-regression-gate-v0/TRANSITION-CI-PLAN-v0.md)
 - [逐条 dry-run JSON](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.json)
 - [dry-run 校验脚本](cx01-regression-gate-v0/tools/dryrun-check.mjs)
 - [SHA256 清单](cx01-regression-gate-v0/SHA256SUMS.txt)

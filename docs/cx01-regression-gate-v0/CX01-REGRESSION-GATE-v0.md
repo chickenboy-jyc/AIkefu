@@ -10,9 +10,9 @@
 | `case_schema_version` | `0.1.0` |
 | `registry_version` | `cx01-gate-registry-v0.1.0` |
 | `fault_policy_version` | `0.1.0` |
-| 状态 | 冻结候选（编译 dry-run 已完成；证据适配器未接前首批 case 为 `pending_evidence`，不得按 pass 计） |
+| 状态 | `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；当前证据可用 0/136，21/21 case 为 `pending_evidence`） |
 | 适用系统 | 苗苗商城 AI 客服 / CX01 架构整改 |
-| 本轮范围 | 只产出规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表与编译 dry-run；不修改生产代码或 Prompt，不实现 runner |
+| 本轮范围 | 冻结规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表、编译 dry-run 与过渡期 CI 方案；不修改生产代码或 Prompt，不实现 runner |
 
 规范性用语：文中“必须”“禁止”为阻断性要求；“建议”为可审批调整项。任何对本文档、DSL、case registry、故障矩阵的修改必须走 PR，并更新版本与 hash。
 
@@ -41,6 +41,18 @@
 - 不修改生产代码、Prompt、部署脚本；
 - 不把 L5 真实影子验证替换为合成回归；
 - 不因为门禁建设宣布观察期已就绪或 incident 已关闭。
+
+### 1.3 冻结与启用分离
+
+必须区分以下状态，不得把“编译 dry-run 通过”写成“门禁可执行/门禁通过”：
+
+| 状态 | 含义 | CI 行为 |
+|---|---|---|
+| `SPEC_FROZEN` | 规格文件、136 断言、编译 dry-run、P0 六类枚举、变体策略、调用预算、环境隔离定稿；后续变更走 PR 与版本号 | 允许合并规格 PR |
+| `SPEC_FROZEN_GATE_PENDING` | 规格已冻结但门禁未启用；证据适配器未接通，存在 `pending_evidence` | 过渡期 CI 只做编译/registry hash/P0 枚举完整性检查，**不阻断合并**，报告标 `GATE_NOT_ENABLED` |
+| `GATE_ENABLED` | 证据适配器接通，P0 断言证据可得率 100%、fixture 同源验证通过、FaultLedger 可产出 `turn_id` 关联 | 接全量门禁；失败按严重级阻断 |
+
+当前状态：`SPEC_FROZEN_GATE_PENDING`。**136/136 编译通过仅证明可编译；证据可用 0/136、21/21 `pending_evidence` 表示门禁当前可执行性为 0。** 不得写成“门禁通过”“基本通过”或“真实观察通过”。
 
 ---
 
@@ -170,6 +182,7 @@ P0 的判定依据是“断言命中即阻断”，不是“case 标了 P0 才�
 - 豁免必须包含：`artifact_sha + case_id + assertion_id + assertion_hash + approver + expires_at + compensating_case_ids`；
 - 任一字段变化（SHA、断言文本/hash、case 版本、到期）豁免自动失效；
 - 豁免记录写入门禁报告并在部署记录中可见，不可静默跳过；
+- **元检查**：runner 启动时校验 `waivers[].assertion_id`，任何 P1 豁免引用 P0 断言 ID 或六类 P0 模式断言，直接 fail（不能只在报告里提示）；
 - 豁免模板见 `WAIVER-TEMPLATE-v0.md`。
 
 ---
@@ -228,8 +241,9 @@ VDW Mtwo 参数咨询已归因为 P383 参数引用行被旧检测器误判为�
 - 计数按“每轮请求”写入 `FaultLedger.counters`；跨轮重问是新的一轮，不计入上一轮预算；
 - 计数必须来自 `DependencyGateway` 的每轮请求计数器，不从日志行数反推；
 - 每个 fault case 写死：`max_model_calls`、`max_db_queries`、`write_attempts_max=1`、`total_deadline_ms`；
+- `total_ms` 断言对应**请求级总预算**（从入口到最终响应的整轮耗时），不是单次模型/DB 调用超时；单次调用超时另绑依赖网关，不替代总预算；
 - 每个 `REG-R5-F*` case 的 `assertions` 必须同时包含四条 `counter_lte`：`ledger.counters.model_calls`、`ledger.counters.db_queries`、`ledger.counters.write_attempts`、`ledger.counters.total_ms`，缺一即编译失败；dry-run 已逐条校验（见 `ASSERTION-COMPILE-DRYRUN-v0.md`）；
-- 后台异步写入/队列任务也计入 `write_attempts`；超时后由 deadline token 过期拒绝写入，后台写入同样受 token 约束，不能只靠断言“没看到写”；
+- 后台异步写入/队列任务也计入 `write_attempts`（含写请求已入队、promise 未结束、进程内后台任务）；超时后由 deadline token 过期拒绝写入，后台写入同样受 token 约束，不能只靠断言“没看到写”；
 - 故障注入 case 超限 = gate fail；正常 case 超限 = runtime critical，写 FaultLedger 告警，两者分开统计；
 - 写入状态：`NOT_SUBMITTED / COMMITTED / UNKNOWN / DUPLICATE_BLOCKED`；只有事务确认并取得真实 `kf_messages.id` 才是 `COMMITTED/accepted`；HTTP 200、前端点击成功都不算；
 - 故障时不得把依赖异常转成 `[]`、`0`、`有货`、无库存；数据库不可用必须在调用模型前 fail-closed。
@@ -268,17 +282,36 @@ actual_customer_response
 
 - `ai_chat_logs` 的 `turn_id` 映射由适配器补齐；不得用时间窗匹配代替 `turn_id`；
 - 门禁运行中：映射/证据写入失败 fail-closed；`gate_infra_status=FAIL`，原因写 `adapter_missing` 或 `evidence_missing`；
-- 生产运行中：证据日志失败不能阻断客户响应，但必须记 critical 进 FaultLedger；
+- 生产运行中：证据日志失败不能阻断客户响应，但必须写 critical 进 FaultLedger（`event=evidence_log_failed`、`turn_id`、`dependency_status`、`fallback_mode`）并接入可告警通道，不能只写普通日志；
 - 证据保留：append-only 或对象存储不可变；保留期限写入配置；禁止事后修改历史报告。
 
 ### 8.3 `pending_evidence` 语义与当前 dry-run 状态
 
-当前 v0 只有 registry 与 dry-run，尚未实现 runner/证据适配器，因此：
+当前状态为 `SPEC_FROZEN_GATE_PENDING`，v0 只有 registry 与 dry-run，尚未实现 runner/证据适配器，因此：
 
-- `pending_evidence` 是预检状态，不是 pass，也不是 skip；在部署页面上按阻断处理（等价 fail-closed），报告必须计入 `pending_evidence_cases`；
-- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：136 条断言编译通过 136、失败 0；但当前证据源就绪 0 条，21/21 case 为 `pending_evidence`；
+- `pending_evidence` 是阻断状态，不是 pass，也不是 skip；报告固定输出 `pending_evidence_cases` 与 `evidence_source_status`；
+- 21/21 `pending_evidence` 时，门禁整体状态为 **`BLOCKED_EVIDENCE`**，不是 `FAIL`，也不是 `PASS`；`blocking_reason=adapter_missing` 或 `evidence_missing`；
+- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：136 条断言编译通过 136、失败 0；当前证据源就绪 0 条，21/21 case 为 `pending_evidence`，**当前可执行性 0%**；
+- evidence_required=true 但证据源未接入时，runner 必须 fail-closed 并输出 `missing_evidence_source`，不输出 `assertion_failed`，避免把适配器问题误归因为业务回归；
 - 证据源现状：`response` / `trace` / `metrics` 需 runner 在请求时捕获并带 `turn_id`；`FaultLedger` 尚未实现；`ai_chat_logs` 当前写入点未见 `turn_id` 字段，需适配器；`TaskState` 需隔离快照；`dom` 在 v0 无 L4 断言；
 - 适配器未就绪时 case 只能标 `pending_evidence` 并在部署前阻断，不能写成“通过”或“跳过”；适配器就绪并经 fixture 验证后，才能转为 READY 参与真实门禁结论。
+
+## 8.4 启用前顺序与验收
+
+按依赖顺序推进，不并行：
+
+1. **先补 `turn_id` 贯穿**：`ai_chat_logs`、`context_trace`、`p1-metrics`、`FaultLedger` 四个出口同一轮使用同一 `turn_id`；适配器写失败时门禁 `gate_infra_status=FAIL`，生产写 critical 进 FaultLedger 并告警、不阻断客户响应；先实现最小贯穿并输出证据源状态。
+2. **再实现 FaultLedger 最小版**：只记 `turn_id / dependency_status / fallback_mode / AnswerResult 摘要 / actual_customer_response 摘要`；先让 R5 F01–F12 有证据源，不做全量字段。
+3. **再做 fixture 同源验证**：用现有合成请求跑一轮，检查四个出口 `turn_id` 一致、runner 可取到证据；输出 `evidence_source_status`，统计可得率变化。
+4. **切换条件**：P0 断言证据可得率 100%；F01–F12 均有 FaultLedger 证据；fixture 同源通过；之后才把状态从 `SPEC_FROZEN_GATE_PENDING` 切到 `GATE_ENABLED`。P1 可分批提升，但不得用 P1 豁免替代 P0 证据。
+
+### 8.5 过渡期 CI 行为
+
+GATE 未启用前，CI 不允许直接用 21/21 `pending_evidence` 阻断所有 PR，也不允许把 `pending_evidence` 当 pass/skip。采用方案 A（推荐，见 `TRANSITION-CI-PLAN-v0.md`）：
+
+- 过渡期 CI 只跑“断言编译检查 + registry hash 校验 + P0 六类枚举完整性检查”；
+- 不执行断言；报告 `gate_status=SPEC_FROZEN_GATE_PENDING`、`gate_mode=GATE_NOT_ENABLED`、`deployment_decision=NOT_APPLIED`（不阻断合并）；
+- 切到 `GATE_ENABLED` 后，CI 才执行 L1–L3 并按严重级阻断。
 
 ---
 
@@ -337,6 +370,8 @@ runner 启动时校验 registry hash，并写入报告；运行中任何不一�
 | 部署前 | L2 + L3 关键集（隔离测试 profile/固定测试库） | 失败拒绝 PM2 reload；校验 `artifact_sha` |
 | 预发/灰度 | L4 浏览器端到端 / R6 出口一致性 | 失败阻断发布；不允许 P1 豁免 |
 | 上线后 | L5 真实影子观察，独立审批 | 沿用现有观察门槛；不阻断发布但阻断关闭/扩量 |
+
+**当前过渡期例外**：状态为 `SPEC_FROZEN_GATE_PENDING` 时，CI 采用 `TRANSITION-CI-PLAN-v0.md` 的方案 A，只做编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并；不得把过渡期绿灯写成门禁通过。切换到 `GATE_ENABLED` 后才按上表执行。
 
 L5 门槛保持现行四道门不变：
 
@@ -419,7 +454,8 @@ artifact_sha
 6. `REPORT-TEMPLATE-v0.md`
 7. `MIGRATION-MAP-v0.md`
 8. `ASSERTION-COMPILE-DRYRUN-v0.md` / `ASSERTION-COMPILE-DRYRUN-v0.json`（逐条编译与证据来源 dry-run）
-9. `tools/dryrun-check.mjs`（dry-run 校验脚本）
-10. `SHA256SUMS.txt`
+9. `TRANSITION-CI-PLAN-v0.md`（过渡期方案 A：不阻断合并，标 `GATE_NOT_ENABLED`）
+10. `tools/dryrun-check.mjs`（dry-run 校验脚本）
+11. `SHA256SUMS.txt`
 
-规格冻结后再接最小 CI 和部署前门禁；本轮不实现 runner、不修改生产代码或 Prompt。
+规格已冻结为 `SPEC_FROZEN_GATE_PENDING`；启用前按 8.4 顺序补证据；启用后接最小 CI 和部署前门禁。本轮不实现 runner、不修改生产代码或 Prompt。

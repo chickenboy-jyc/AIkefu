@@ -4,6 +4,10 @@
   "spec_version": "0.1.0",
   "dsl_version": "0.1.0",
   "fault_policy_version": "0.1.0",
+  "gate_status": "SPEC_FROZEN_GATE_PENDING",
+  "gate_mode": "GATE_NOT_ENABLED",
+  "deployment_decision": "NOT_APPLIED",
+  "ci_result": "PASS_COMPILE_ONLY",
   "variant_policy": {
     "v0": "baseline_only_no_variants",
     "v1": "add_fixed_variants_from_enum",
@@ -30,7 +34,7 @@
     "P0-EVIDENCE-SAME-SOURCE",
     "P0-LEGACY-GATE-OVERRIDE"
   ],
-  "generated_at": "2026-12-23T04:03:18.252Z",
+  "generated_at": "2026-12-23T04:08:13.971Z",
   "summary": {
     "cases_total": 21,
     "assertions_total": 136,
@@ -43,6 +47,9 @@
     "evidence_pending": 136,
     "cases_ready": 0,
     "cases_pending_evidence": 21,
+    "executable_assertions": 0,
+    "executability_pct": 0,
+    "duplicate_risk_domain_cases": [],
     "global_errors": []
   },
   "evidence_source_status": {

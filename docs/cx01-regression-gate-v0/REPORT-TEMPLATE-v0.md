@@ -13,9 +13,11 @@
 | `spec_version` / `dsl_version` / `case_schema_version` / `registry_version` / `fault_policy_version` | 版本绑定 |
 | `registry_hash` | 包含 case、断言、豁免、DSL 版本、门禁配置的 hash |
 | `artifact_sha` | 待部署制品 SHA；runner 校验一致 |
+| `gate_status` | `SPEC_FROZEN_GATE_PENDING / GATE_ENABLED / BLOCKED_EVIDENCE` |
+| `gate_mode` | `GATE_NOT_ENABLED / GATE_ENABLED` |
 | `gate_infra_status` | `OK / FAIL`；非 OK 一律 fail-closed |
 | `blocking_reason` | `null / adapter_missing / evidence_missing / registry_hash_mismatch / runner_unavailable` |
-| `deployment_decision` | `BLOCK / PASS / PASS_WITH_WAIVER / BLOCKED_GATE_INFRA` |
+| `deployment_decision` | `NOT_APPLIED / BLOCK / PASS / PASS_WITH_WAIVER / BLOCKED_GATE_INFRA / BLOCKED_EVIDENCE` |
 
 ## 2. 各层结果
 
@@ -81,10 +83,12 @@ context_drift_critical = 0
 
 - `skipped > 0` 且未登记豁免 => fail；
 - `waived > 0` 但缺少签名/审批/到期/补偿 case => fail；
-- `pending_evidence_cases` 非空 => 阻断（等价 fail-closed），不能写成 pass 或 skip；
-- `evidence.completeness_pct` 对 P0/P1 必须为 `100`，否则 fail；
+- `pending_evidence_cases` 非空：整体状态 `BLOCKED_EVIDENCE`，不是 `FAIL`，也不是 `PASS`；不能写入 `passed` 或 `skipped`；
+- `evidence_required=true` 但证据源未接入：输出 `missing_evidence_source`，不输出 `assertion_failed`；
+- `evidence.completeness_pct` 对 P0/P1 必须为 `100`，否则 fail（未启用前按 `pending_evidence` 计）；
 - `p0_violations > 0` => 直接 `BLOCK`，不得带豁免；
-- `gate_infra_status != OK` => `BLOCKED_GATE_INFRA` 或走带审计临时放行；`blocking_reason` 必填，如 `adapter_missing` / `evidence_missing` / `registry_hash_mismatch` / `runner_unavailable`。
+- `gate_infra_status != OK` => `BLOCKED_GATE_INFRA` 或走带审计临时放行；`blocking_reason` 必填，如 `adapter_missing` / `evidence_missing` / `registry_hash_mismatch` / `runner_unavailable`；
+- `gate_status=SPEC_FROZEN_GATE_PENDING` 时 `deployment_decision=NOT_APPLIED`，CI 只做编译/hash/P0 枚举检查，不得写“门禁通过”。
 
 ## 4. 五类来源统计
 
@@ -137,8 +141,11 @@ versions: spec=<...> dsl=<...> case_schema=<...> registry=<...> fault_policy=<..
 generated_at: <ISO8601>
 
 ## 决策
-deployment_decision: BLOCK / PASS / PASS_WITH_WAIVER / BLOCKED_GATE_INFRA
+gate_status: SPEC_FROZEN_GATE_PENDING / GATE_ENABLED / BLOCKED_EVIDENCE
+gate_mode: GATE_NOT_ENABLED / GATE_ENABLED
+deployment_decision: NOT_APPLIED / BLOCK / PASS / PASS_WITH_WAIVER / BLOCKED_GATE_INFRA / BLOCKED_EVIDENCE
 gate_infra_status: OK / FAIL
+blocking_reason: null / adapter_missing / evidence_missing / registry_hash_mismatch / runner_unavailable
 
 ## 分层结果
 L1: ...

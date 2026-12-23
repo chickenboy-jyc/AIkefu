@@ -1,7 +1,7 @@
 # CX01 故障注入矩阵 v0
 
 - `fault_policy_version`: `0.1.0`
-- `status`: 冻结草案
+- `status`: SPEC_FROZEN_GATE_PENDING
 - 适用层：`R5` / `L3` 为主；`F07` 恢复续办、`F11` 旧状态污染、`F12` 最终出口覆盖关联 R2/R3/R6。
 - 注入方式：仅在测试环境依赖适配层注入，不修改生产配置/数据库；所有请求标记 `traffic_class=fault_injection`，不进入真实观察样本。
 
@@ -9,9 +9,9 @@
 
 - 计数按每轮请求写入 `FaultLedger.counters`：`model_calls`、`db_queries`、`write_attempts`、`total_ms`、`retry_count`；
 - 跨轮重问是新的一轮，不计入上一轮预算；
-- 后台异步写入/队列任务计入 `write_attempts`；
+- 后台异步写入/队列任务计入 `write_attempts`（含已入队、promise 未结束、进程内后台任务）；
 - `write_attempts_max = 1`；
-- `total_deadline_ms` 首版暂定 `15000`，接入 runner 前必须按审批冻结；断言实际耗时 ≤ 配置值；
+- `total_deadline_ms` 首版暂定 `15000`，接入 runner 前必须按审批冻结；`counters.total_ms` 是**请求级总预算**（入口到最终响应），不是单次模型/DB 调用超时；断言实际耗时 ≤ 配置值；
 - 超时后通过 deadline token 过期拒绝写入，不能只在最终响应里“没看到写”；
 - 故障注入 case 超限 = gate fail；正常 case 超限 = runtime critical 写 FaultLedger 告警，分开统计；
 - 每个 `REG-R5-F*` case 的断言必须包含四条 `counter_lte`：`model_calls`、`db_queries`、`write_attempts`、`total_ms`；缺一即编译失败。当前 dry-run 已覆盖 F01–F12 全部 12 条（见 `ASSERTION-COMPILE-DRYRUN-v0.md`）。

@@ -5,7 +5,7 @@
   "dsl_version": "0.1.0",
   "fault_policy_version": "0.1.0",
   "generated_at": "2026-12-23",
-  "status": "freeze_candidate",
+  "status": "SPEC_FROZEN_GATE_PENDING",
   "notes": [
     "首批种子：VDW/P383 9 条 + R5 故障注入 12 条。",
     "P383 归类为 R3/L2/不变式回归，不属于 R5 依赖故障。",

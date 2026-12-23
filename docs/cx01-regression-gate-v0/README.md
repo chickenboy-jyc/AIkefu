@@ -5,7 +5,7 @@
 - `case_schema_version`: `0.1.0`
 - `registry_version`: `cx01-gate-registry-v0.1.0`
 - `fault_policy_version`: `0.1.0`
-- `status`: 冻结候选（编译 dry-run 通过；证据适配器未接前首批 case 为 `pending_evidence`；本轮不修改生产代码/Prompt，不实现 runner）
+- `status`: `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；当前证据可用 0/136，21/21 case 为 `pending_evidence`，可执行性 0%；本轮不修改生产代码/Prompt，不实现 runner）
 
 ## 文件索引
 
@@ -15,7 +15,8 @@
 | `ASSERTION-DSL-v0.md` | 机器可判定断言的 target、op、证据缺失语义、`no_card_matching` / `ledger_match` / `counter_lte` 定义 |
 | `FAULT-MATRIX-v0.md` | 12 类故障注入矩阵、调用预算、禁止动作、客户话术模板、验收断言 |
 | `CASE-REGISTRY-v0.json` | 首批 case registry：VDW/P383 9 条基础种子 + R5 故障 12 条基础种子，共 21 case / 136 断言；不含变体 |
-| `ASSERTION-COMPILE-DRYRUN-v0.md` / `.json` | 逐条断言编译与证据来源 dry-run：136/136 编译通过，当前 21/21 case `pending_evidence` |
+| `ASSERTION-COMPILE-DRYRUN-v0.md` / `.json` | 逐条断言编译与证据来源 dry-run：136/136 编译通过，当前 21/21 case `pending_evidence`、可执行性 0% |
+| `TRANSITION-CI-PLAN-v0.md` | 过渡期 CI 方案 A：只跑编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED` |
 | `tools/dryrun-check.mjs` | 断言编译 dry-run 校验脚本 |
 | `WAIVER-TEMPLATE-v0.md` | P1 断言级豁免模板、失效规则、审批流、门禁自身故障临时放行 |
 | `REPORT-TEMPLATE-v0.md` | 门禁报告模板：版本、hash、五类来源、各层结果、P0 违规、证据完整率、部署结论 |
