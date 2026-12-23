@@ -1,0 +1,66 @@
+# 12 · CX01 回归门禁 v0
+
+- 日期：2026-12-23
+- 状态：冻结草案（只产规格、DSL、种子、模板、迁移映射；不实现 runner，不改生产代码/Prompt）
+- 版本：`spec_version=0.1.0` / `dsl_version=0.1.0` / `case_schema_version=0.1.0` / `registry_version=cx01-gate-registry-v0.1.0` / `fault_policy_version=0.1.0`
+
+## 为什么做
+
+前面反复出现同类问题：上下文漂移修一个返回分支又换形式回来；P383 参数引用行被误判成商品行导致空卡 critical；故障时容易把“数据库异常”伪装成“没商品/零价/无库存”，或者让模型补事实；留言 COMMIT 响应丢失时容易把“不确定”说成“已提交”。
+
+这套门禁不解决“怎么多跑测试”，只解决一件事：**任何已知错误不得进入下一次上线；任何门禁结论都必须可被机器复核。**
+
+## 六个风险域
+
+| 域 | 内容 |
+|---|---|
+| `R1` | 意图与对话理解 |
+| `R2` | 上下文与实体身份 |
+| `R3` | 商品事实与卡片一致性 |
+| `R4` | 工作流与人工交接 |
+| `R5` | 依赖故障与降级（独立可靠性域） |
+| `R6` | 最终出口一致性：只验真实路由/DOM/点击后状态与 `AnswerResult`、日志一致，不重复业务断言 |
+
+## 五层执行
+
+| 层 | 内容 | 阻断/接入点 |
+|---|---|---|
+| `L1` | 不变式 / 单测 | 全过才进 L2；失败不可豁免 |
+| `L2` | 固定回归 + 历史真实故障 | P0 全过；P1 仅断言级签名豁免；CI + reload 前关键集 |
+| `L3` | 故障注入 | `F01–F12` 矩阵 + 调用次数上限 + 写入状态机；CI + reload 前关键集 |
+| `L4` | 浏览器 / 真实出口 | 预发/灰度跑；只验出口一致性，不重复业务逻辑 |
+| `L5` | 真实影子 | 单独审批；不阻断“发布”，阻断“关闭 incident / 宣布长期就绪 / 扩大流量” |
+
+## 四条硬规则
+
+1. **P0 不可豁免**；P1 豁免只能到单个 assertion、只能 L1–L3、必须绑定 `artifact_sha + assertion_hash + approver + expires_at + compensating_case_ids`；P2 只记录。
+2. **断言必须可编译**：`target/path/op/value/severity/evidence_required`；证据缺失时所有断言（包括否定断言）都 fail；编译失败或断言数为 0 判 gate fail，不能 skip。
+3. **故障关闭不等于回放通过**：incident 状态与 case 状态分离，case 永久 active；`observing → closed` 需回放通过 + 观察窗口同类事件 0 + 真实样本覆盖（首批建议 N≥20）；复发新建 incident 并关联原 case。
+4. **门禁自身故障 fail-closed**：runner 异常、依赖环境不可用、证据缺失一律 fail；临时放行必须带审批人、时长、补偿回归，`deployment_gate_waived=true` 写部署记录与监控；不能“runner 挂了默认过”。
+
+## 首批种子
+
+`CASE-REGISTRY-v0.json` 共 **21 个 case、97 条断言**：
+
+- `REG-R3-P383-001..009`：VDW/P383 参数类 9 组相似情景，归 **R3/不变式回归**，不进 R5；断言 `products.length=0`、`p383_param_hit=true`（无答案原因类为 false）、`clear_gate=P383`、`blank_cards_with_product_lines=0`、`out_of_catalog_leak=0`。
+- `REG-R5-F01..F12`：商品库连接拒绝、价格超时、库存异常、模型超时（SKU 已确认 / 复杂指代）、留言 COMMIT 响应丢失、恢复后续办、模型正常但 DB 异常、模型异常但 DB 正常、双故障、旧状态污染、最终出口旧 Gate 覆盖。
+
+五类来源必须分开统计：`synthetic / fixed_regression / fault_injection / browser_e2e / real_shadow`；合成通过只能写“已知路径未回归”，不能写成“真实客户问题已解决”。
+
+## 文件
+
+- [主规格](cx01-regression-gate-v0/CX01-REGRESSION-GATE-v0.md)
+- [断言 DSL](cx01-regression-gate-v0/ASSERTION-DSL-v0.md)
+- [故障矩阵](cx01-regression-gate-v0/FAULT-MATRIX-v0.md)
+- [首批 case registry](cx01-regression-gate-v0/CASE-REGISTRY-v0.json)
+- [豁免模板](cx01-regression-gate-v0/WAIVER-TEMPLATE-v0.md)
+- [报告模板](cx01-regression-gate-v0/REPORT-TEMPLATE-v0.md)
+- [迁移映射表](cx01-regression-gate-v0/MIGRATION-MAP-v0.md)
+- [SHA256 清单](cx01-regression-gate-v0/SHA256SUMS.txt)
+- [踩过的坑](13-pitfalls.md)
+
+## 当前边界
+
+- 本轮未修改生产代码、Prompt、部署脚本；
+- 未实现 runner、故障注入器、浏览器测试；
+- L5 真实观察期门槛不因门禁建设改变：真实样本 ≥200、覆盖三类 + 一个新品类、≥7 天、`context_drift_critical=0`，当前状态仍为 `collecting`。

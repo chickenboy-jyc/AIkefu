@@ -149,6 +149,8 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 | [docs/07-rejected.md](docs/07-rejected.md) | **被否决的五个方案**（含数据。先读这篇） |
 | [docs/10-redteam-v1.md](docs/10-redteam-v1.md) | **两次认知突破与红队 V1.0**：12 万条短句为什么不能当知识库、实体消歧五问、50 场景首测 182/250 → 复测 231/250、常见技术问题与设计边界 |
 | [docs/11-shadow-layer.md](docs/11-shadow-layer.md) | **P463–P468 影子层**：LLM 理解 / 业务控制 / 商品事实 / 服务状态分层，为什么影子层自己也会错，以及四项观察正确性修复的验证边界 |
+| [docs/12-regression-gate.md](docs/12-regression-gate.md) | **CX01 回归门禁 v0**：R1–R6 / L1–L5、21 个种子 case、97 条可机判断言、故障注入预算、门禁自身 fail-closed 与 L5 观察期边界 |
+| [docs/13-pitfalls.md](docs/13-pitfalls.md) | **这次踩过的坑**：P383 参数行误判、上下文漂移、故障谎报、门禁被绕过、观察期口径等 21 条实录 |
 | [docs/01-boundary.md](docs/01-boundary.md) | 边界优先：三态输出、八条优先级、单一决策点 |
 | [docs/02-input-layer.md](docs/02-input-layer.md) | 输入层：客户语汇的三种结构，以及为什么上位词不能建别名 |
 | [docs/03-answer-source.md](docs/03-answer-source.md) | 答案来源：为什么聊天记录不能当知识库 |
