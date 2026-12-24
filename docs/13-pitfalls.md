@@ -213,6 +213,11 @@
 
 - **表现**：接口 200、`reply` 有文字、服务日志无 error，就认为修好了；实际 `products=[]`、`selected=null`、客户看到 0 卡或文卡不一致；监控没有字段，报告却写“通过”。
 - **现在的约束**：验收同时断言 `products.length`、`selected_product`、`kb_hit`、关键话术、shadow `unexplained_mismatch`；监控必须有 `blank_cards_with_product_lines`、`multi_sku_no_candidate_display`、`defensive_template_overrides_candidates`、`mixed_category_zero_candidates`；HTTP 200、无异常、最终文本有句子都不算通过。
+### 37. 否定/排除意图未处理 + 跨话题旧品牌继承：客户说「都不是」，系统凭空搬出「固特优邦」并继续推已排除的沃兰
+
+- **表现**：客户先问「韩国植体」，4 张候选卡 + clarify；客户说「都不是」，系统回「本店没有「固特优邦」的种植体（这个牌子能查到的是车针、治疗扩锉类…）」，又列了一好、植是道、沃兰、百康特。客户全程没提过固特优邦；更早话题里才出现过固特优邦车针；沃兰上一轮刚出现、客户已说都不是。
+- **真实根因**：两层问题叠加。① `都不是/不对/不是这个/不合适/换一批` 没有进入意图门，被当成了新的检索输入，继续推荐；② `_recentBrandOf(history, 4)` 只按最近 4 条用户消息回看品牌，不检查最近一条助手回复是否还在聊这个品牌；更早话题的「固特优邦」被继承成当前品牌，brandGap 模板生成「本店没有固特优邦的种植体」。另外 P461 属性追问门会从 `last_cards` 原样捞回卡片，覆盖排除列表。不是模型随机编名字，是旧品牌继承 + 否定门缺失 + 属性门抢答。
+- **现在的约束**：入口先过否定/排除意图门：`都不是/不对/不是这个/不合适/都不要` 等纯否定 → 把当前 `last_cards` 记入 TaskState `excluded_product_ids`，0 卡并 clarify 问「品牌/型号/规格」，不得再列候选；`换一批/还有别的` 才按上一问重查未排除项，并保留上一批卡片的公共品类词过滤（避免「韩国植体」换出韩国树脂）。`_recentBrandOf` 只有在最近一条 assistant 回复仍提到该品牌时才允许继承。主检索/属性追问门过滤已排除候选，禁止重复推荐。出口增加编造实体护栏：回复里出现「用户本轮/上一轮未提、当前候选未返回」的品牌（尤其 `「X」`）直接改写为澄清，不按该品牌查目录作答。监控新增 `negation_intent_unhandled`、`fabricated_entity_in_reply`、`excluded_candidate_re_recommended`；回归 `REG-NEGATION-ALL-NOT-001`、`REG-NEGATION-NO-FABRICATED-ENTITY-001`、`REG-NEGATION-NO-REPEAT-EXCLUDED-001` 及跨话题旧品牌继承 case。
 ## 一句话
 
 这些坑的共同点不是“某个分支写错了”，而是**只修表现、不修结构；只看最终返回、不看状态和证据；只写文档、不写成门禁**。所以 v0 的核心不是多跑测试，而是把 P0、断言、证据、故障关闭、调用预算、同源日志、门禁自身故障全部变成不可绕过的约束。
