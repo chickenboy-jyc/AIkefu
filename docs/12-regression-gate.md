@@ -77,3 +77,9 @@
 - 本轮未修改生产代码、Prompt、部署脚本；
 - 未实现 runner、故障注入器、浏览器测试；
 - L5 真实观察期门槛不因门禁建设改变：真实样本 ≥200、覆盖三类 + 一个新品类、≥7 天、`context_drift_critical=0`，当前状态仍为 `collecting`。
+
+## 后续状态（2026-12-28 补记）
+
+- **门禁状态没有变化**：仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`；136/136 仅编译 dry-run 通过，证据源可用 0/136，21/21 case 仍为 `pending_evidence`；runner、故障注入器、浏览器测试未实现，自动化门禁未启用，过渡期 CI 仍只做编译/hash/P0 枚举完整性检查（`GATE_NOT_ENABLED`）。
+- **2026-12-24 staging 80 条真实会话回放（80 条评测集的 `eval/check.mjs --live`，不是 CX01 runner）**：79 PASS / 1 FAIL。失败项是 `real-0002`（`known_issue`），触发句「不是我要买这个加工单怎么联系」；客户否定购买意图时系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话，而期望包含「加工单」「工作人员」且不出现客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，目前仍未关闭。
+- 这条 staging 失败不改变 CX01 门禁状态，也不能被 2026-12-16 生产 80/80 的旧结果或 2026-12-28 出口门禁的定向回归覆盖；需要单独修复并补回归，不能写成「测试门禁已落地」。

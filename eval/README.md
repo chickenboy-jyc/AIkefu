@@ -83,6 +83,7 @@ node eval/check.mjs --live --endpoint=https://mmmclaw.com/v1/ai/guide --limit=10
 - 默认串行、每条间隔 900ms；`--delay=0` 可关闭间隔。
 - 每条请求使用独立 `x-kf-device: eval-<id>-<时间>-<序号>` 和 `x-test-src: eval`，不会影响 `src='real'` 统计，也不会触发按设备频率限制；会在 `ai_chat_logs` 留下 `src='eval'` 行，如不需要可按 `src='eval'` 清理。
 - 2026-12-16 生产本机全量回放结果：**80/80 PASS，known_issue 3/3 已修复**。注意这是“窄断言通过”，不是语义正确率 100%。
+- **2026-12-24 staging 全量回放结果：79/80 PASS，1 FAIL = `real-0002`（`known_issue`）**。触发句「不是我要买这个加工单怎么联系」是客户否定购买意图，系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话；期望包含「加工单」「工作人员」且不出现客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，目前仍未关闭。此前 2026-12-16 的 80/80 只代表当时生产环境的窄断言结果，不代表 staging 或所有版本已稳定。
 - `--limit=N` 只跑前 N 条；`--out=路径` 输出 JSON 报告。
 - 回放会真实调用模型：有额度/成本，不要频繁全量跑。
 

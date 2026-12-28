@@ -16,8 +16,15 @@
 | 用户 | 前端客户；内部运营与人工客服（通过留言 / 工单接住边界问题） |
 | 系统做什么 | 先做输入归一和确定性路由；能由知识 / 商品库回答的不让模型自由生成；不确定的给候选或转人工；所有答复经过统一出口处理 |
 | 当前状态 | 生产运行。主路由 37,101 <!--fact:main_lines--> 行，知识库 125,731 <!--fact:kb_rows--> 条，637 <!--fact:try_sites--> 个 try 站点 / 674 <!--fact:catch--> 个 catch，留痕覆盖 70.6% <!--fact:coverage--> |
-| 项目角色 | AI 落地负责人：定义边界、知识治理、验收口径与故障排查；工程实现由团队协作完成。公开仓库只保留脱敏机制样本和证据，不含公司业务代码 |
+| 项目角色 | AI 落地负责人（单人负责）：定义边界、知识治理、验收口径与故障排查，并亲自推动和执行业务规则/工程修复落地；没有独立工程团队，工程改动由本人借助 AI 编程工具完成与验证。公开仓库只保留脱敏机制样本和证据，不含公司业务代码 |
+| 测试门禁状态 | **尚未启用**：CX01 回归门禁 v0 为 `SPEC_FROZEN_GATE_PENDING`，136/136 仅编译 dry-run 通过，证据源可用 0/136，21/21 case 为 `pending_evidence`；2026-12-24 staging 80 条回放为 79 PASS / 1 FAIL（`real-0002`，见 Issue #1）。2026-12-28 的出口门禁是定向规则拦截，不等同于回归测试门禁 |
 | 成熟度边界 | 不是通用 SaaS。结论绑在耗材品类和这套语料上，换场景要重测 |
+
+## 先看限制：回归测试门禁还没有启用
+
+- **CX01 回归门禁 v0（[docs/12](docs/12-regression-gate.md)，2026-12-23）仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`**：136/136 条断言只完成了编译 dry-run，**证据源可用 0/136**，**21/21 个 case 都是 `pending_evidence`**，runner、故障注入器、浏览器测试尚未实现，自动化门禁没有接入部署链路。过渡期 CI 只做编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并。
+- **2026-12-24 staging 80 条评测集全量回放为 79 PASS / 1 FAIL**：失败项 `real-0002`（`known_issue`）触发句是「不是我要买这个加工单怎么联系」，客户否定购买意图时系统没有正确进入加工单留言流程，实际返回了通用下单话术和客服电话；期望包含「加工单」「工作人员」且不出现客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，**目前仍未关闭**。
+- **不要混淆两种门禁**：2026-12-28 的 `ExitPolicyGate` 是生产最终出口的定向规则拦截（旧 PDF/旧推荐/旧属性/政策夹卡），不是 CX01 回归测试门禁；出口门禁的定向回归通过，不代表 CX01 已启用，也不代表 `real-0002` 已修复。
 
 ## 系统怎么跑
 
@@ -153,7 +160,7 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 | 回答不是模型随口编的 | [demo/index.html](demo/index.html) → [Pages](https://chickenboy-jyc.github.io/AIkefu/) | 12 条生产接口原样回放（2026-12-16 实采），每条标“走的哪条路”；**故意保留 2 条已知缺陷** |
 | 三版本排查能看见 | [案例台 · 三版本案例](https://chickenboy-jyc.github.io/AIkefu/#lab) | P445 / P446 / 普通问价 / 已知缺陷；标注每段是实采、规则直出还是未公开留档 |
 | 三版本是否真的落生产日志 | [docs/08-observability.md](docs/08-observability.md) | P447 用 `AsyncLocalStorage` 按请求隔离记录三版本，全部旁路 try/catch；4 条实测覆盖规则直出（model_raw 为空）、商品模型改写链、P444 交易事实层改写 |
-| 真实会话回归基线 | [eval/README.md](eval/README.md) | 80 条脱敏真实会话（77 baseline + 3 known_issue）；`node eval/check.mjs` 离线校验，`--live` 可小批量回放目标接口 |
+| 真实会话回归基线 | [eval/README.md](eval/README.md) | 80 条脱敏真实会话（77 baseline + 3 known_issue）；`node eval/check.mjs` 离线校验，`--live` 可回放目标接口；**2026-12-24 staging 回放 79/80，`real-0002` 失败，见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)** |
 | 文档里的数字不是手写编的 | [tools/collect-facts.sh](tools/collect-facts.sh) | 在生产机跑一遍，14 项与 [tools/facts.json](tools/facts.json) 逐项对得上（2026-12-16 实采 14/14） |
 | 文档和代码没漂 | [.github/workflows/](.github/workflows/) | 每次 push 跑五道闸：数字断言 + demo 结构检查 + 切片脱敏检查 + 技术样本自测（15 条）+ 真实会话评测集（80 条） |
 | 跑一下公开技术样本 | [samples/run-tests.mjs](samples/run-tests.mjs) | 零依赖 `node samples/run-tests.mjs`；签名、话术扫描、转人工口径的机器断言，不调模型不连库 |
@@ -165,8 +172,8 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 
 ## 我的职责与项目边界
 
-- **我负责什么**：问题定义、边界规则、知识库治理、验收口径、线上故障定位与复测；推动修复落地并确认最终前端展示正确。
-- **不声称什么**：不把 37,101 行主路由说成个人独立全栈作品；不把 80 条单轮样本或 50 场景红队包装成全面评测或真实客户满意度；不为了证明修复有效往生产数据库写无必要测试数据。
+- **我负责什么**：问题定义、边界规则、知识库治理、验收口径、线上故障定位与复测；没有团队分工，修复方案、代码改动、部署验证和回滚也由本人借助 AI 编程工具推进，并确认最终前端展示正确。
+- **不声称什么**：不把 37,101 行主路由说成纯手工个人全栈作品；不把 80 条单轮样本或 50 场景红队包装成全面评测或真实客户满意度；不把「规格冻结 / 断言编译通过 / 出口门禁开启」说成 CX01 回归测试门禁已启用；不为了证明修复有效往生产数据库写无必要测试数据。
 - **不含什么**：主路由、商品词表、原始真实客户聊天、生产凭据和业务分支不在公开仓库；`eval/` 只有规则脱敏后的单轮片段，`slices/` 只有 415 行脱敏框架。
 - **未验证的留着**：悬空问题、灰着的判据、做不到的事列在各篇末尾和 [docs/08-observability.md](docs/08-observability.md)。
 - **判断错误留着记录**：[docs/07-rejected.md](docs/07-rejected.md) 里 5 个方案是被数据否掉的，不是设想。
@@ -179,9 +186,9 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 | [docs/07-rejected.md](docs/07-rejected.md) | **被否决的五个方案**（含数据。先读这篇） |
 | [docs/10-redteam-v1.md](docs/10-redteam-v1.md) | **两次认知突破与红队 V1.0**：12 万条短句为什么不能当知识库、实体消歧五问、50 场景首测 182/250 → 复测 231/250、常见技术问题与设计边界 |
 | [docs/11-shadow-layer.md](docs/11-shadow-layer.md) | **P463–P468 影子层**：LLM 理解 / 业务控制 / 商品事实 / 服务状态分层，为什么影子层自己也会错，以及四项观察正确性修复的验证边界 |
-| [docs/12-regression-gate.md](docs/12-regression-gate.md) | **CX01 回归门禁 v0**：R1–R6 / L1–L5、21 个种子 case、136 条可机判断言、故障注入预算、`SPEC_FROZEN_GATE_PENDING` 与 `GATE_ENABLED` 分离、L5 观察期边界 |
+| [docs/12-regression-gate.md](docs/12-regression-gate.md) | **CX01 回归门禁 v0（尚未启用）**：R1–R6 / L1–L5、21 个种子 case、136 条可机判断言；当前证据可用 0/136、21/21 `pending_evidence`、`SPEC_FROZEN_GATE_PENDING`，与 `GATE_ENABLED` 分开 |
 | [docs/13-pitfalls.md](docs/13-pitfalls.md) | **这次踩过的坑**：P383 参数行误判、上下文漂移、故障谎报、门禁被绕过、冻结≠启用、观察期口径、出口打架、只查知识库、暂时解决、知识库都是判断题/微信聊天短语、判定漂移、否定意图缺失/凭空继承旧品牌等 40 条实录 |
-| [docs/16-context-drift-and-exit-gate.md](docs/16-context-drift-and-exit-gate.md) | **上下文漂移与出口门禁**：两批 15 轮乱问暴露的出口覆盖、旧锚点跨话题复活、医保码与商品编码分离，以及最终出口门禁的影子/正式验证与未做边界 |
+| [docs/16-context-drift-and-exit-gate.md](docs/16-context-drift-and-exit-gate.md) | **上下文漂移与出口门禁**：两批 15 轮乱问暴露的出口覆盖、旧锚点跨话题复活、医保码与商品编码分离，以及最终出口门禁的影子/正式验证与未做边界；**出口门禁 ≠ CX01 回归门禁** |
 | [docs/01-boundary.md](docs/01-boundary.md) | 边界优先：三态输出、八条优先级、单一决策点 |
 | [docs/02-input-layer.md](docs/02-input-layer.md) | 输入层：客户语汇的三种结构，以及为什么上位词不能建别名 |
 | [docs/03-answer-source.md](docs/03-answer-source.md) | 答案来源：为什么聊天记录不能当知识库 |
