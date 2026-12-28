@@ -2505,7 +2505,7 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 
 - staging：先备份、`node --check`、重启 staging 进程后实测该问句回复为 P445 加工单留言口径（含「加工单」「工作人员」，`feedback_card=other/manual=1`，0 商品，无客服热线）；staging 80 条实时评测 **80/80 PASS**（`known_issue` 3/3）。
 - 生产：备份、`node --check`、重载 PM2 后实测同上；固定策略回归 **27/27 PASS**；生产 80 条实时评测 **80/80 PASS**（`known_issue` 3/3）；PM2 日志未见新增错误。
-- 边界：修复前该句在 staging 与生产均复现为 `action_boundary_462` + 热线；修复后 80 条回放中的 `real-0002` 已由 FAIL 转 PASS。Issue #1 修复已推送，待 GitHub 侧确认关闭。
+- 边界：修复前该句在 staging 与生产均复现为 `action_boundary_462` + 热线；修复后 80 条回放中的 `real-0002` 已由 FAIL 转 PASS。Issue #1 已在修复验证后关闭。
 
 **补成 CX01 首条试点可执行 case（不改变门禁整体未启用）**：
 

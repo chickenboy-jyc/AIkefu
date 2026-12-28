@@ -23,7 +23,7 @@
 ## 先看限制：回归测试门禁还没有启用
 
 - **CX01 回归门禁 v0（[docs/12](docs/12-regression-gate.md)，2026-12-23；2026-12-28 补试点 case）仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`**：145/145 条断言只完成了编译 dry-run，**证据可用 9/145**（仅 `REG-R4-P445-001` 的 response 断言），**1/22 个 case 为 READY、21/22 仍为 `pending_evidence`**，其余 runner、故障注入器、浏览器测试尚未实现，自动化门禁没有接入部署链路。过渡期 CI 只做编译/hash/P0 枚举完整性检查，不阻断合并。
-- **2026-12-24 staging 80 条评测集回放 79 PASS / 1 FAIL，`real-0002` 已于 2026-12-28 修复**：失败触发句「不是我要买这个加工单怎么联系」，客户否定购买意图时系统没有正确进入加工单留言流程；根因是 `_gateAction462` 的“我要买”正则未排除否定语境，以及 `P479-R2.1` 给已有工作人员留言答复追加通用客服热线。修复后 staging 与生产全量 80 条均 80/80 PASS，固定策略回归 27/27 PASS；同时把该故障补为 CX01 首条试点可执行 case `REG-R4-P445-001`（9 条 response 断言，pilot runner 在最终响应证据上 9/9 通过）。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，修复已推送，issue 待确认关闭。
+- **2026-12-24 staging 80 条评测集回放 79 PASS / 1 FAIL，`real-0002` 已于 2026-12-28 修复**：失败触发句「不是我要买这个加工单怎么联系」，客户否定购买意图时系统没有正确进入加工单留言流程；根因是 `_gateAction462` 的“我要买”正则未排除否定语境，以及 `P479-R2.1` 给已有工作人员留言答复追加通用客服热线。修复后 staging 与生产全量 80 条均 80/80 PASS，固定策略回归 27/27 PASS；同时把该故障补为 CX01 首条试点可执行 case `REG-R4-P445-001`（9 条 response 断言，pilot runner 在最终响应证据上 9/9 通过）。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)（已关闭）。
 - **不要混淆两种门禁**：2026-12-28 的 `ExitPolicyGate` 是生产最终出口的定向规则拦截（旧 PDF/旧推荐/旧属性/政策夹卡），不是 CX01 回归测试门禁；出口门禁的定向回归通过，不等于 CX01 已启用。`real-0002` 的修复与试点 case 也不把 CX01 整体从 `GATE_PENDING` 变成已启用。
 
 ## 系统怎么跑
