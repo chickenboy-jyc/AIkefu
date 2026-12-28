@@ -52,7 +52,7 @@
 - `REG-R3-P383-001..009`：VDW/P383 参数类 9 组相似情景，归 **R3/不变式回归**，不进 R5；断言 `products.length=0`、`p383_param_hit=true`（无答案原因类为 false）、`clear_gate=P383`、`blank_cards_with_product_lines=0`、`out_of_catalog_leak=0`。
 - `REG-R5-F01..F12`：商品库连接拒绝、价格超时、库存异常、模型超时（SKU 已确认 / 复杂指代）、留言 COMMIT 响应丢失、恢复后续办、模型正常但 DB 异常、模型异常但 DB 正常、双故障、旧状态污染、最终出口旧 Gate 覆盖；每条均补齐 `model_calls / db_queries / write_attempts / total_ms` 四条 `counter_lte` 预算断言。
 
-编译 dry-run：136/136 编译通过，P0 六类模式违规 0；但当前证据源就绪 0/136，21/21 case 预检为 `pending_evidence`（阻断状态，不是 pass，也不是 skip），详见 [dry-run 报告](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.md)。
+编译 dry-run（2026-12-28 补入试点 case 后）：145/145 编译通过，P0 六类模式违规 0；证据可用 9/145（仅试点 `REG-R4-P445-001`），1/22 case READY，21/22 case 预检为 `pending_evidence`（阻断状态，不是 pass，也不是 skip），详见 [dry-run 报告](cx01-regression-gate-v0/ASSERTION-COMPILE-DRYRUN-v0.md)。
 
 五类来源必须分开统计：`synthetic / fixed_regression / fault_injection / browser_e2e / real_shadow`；合成通过只能写“已知路径未回归”，不能写成“真实客户问题已解决”。
 
@@ -80,6 +80,6 @@
 
 ## 后续状态（2026-12-28 补记）
 
-- **门禁状态没有变化**：仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`；136/136 仅编译 dry-run 通过，证据源可用 0/136，21/21 case 仍为 `pending_evidence`；runner、故障注入器、浏览器测试未实现，自动化门禁未启用，过渡期 CI 仍只做编译/hash/P0 枚举完整性检查（`GATE_NOT_ENABLED`）。
-- **2026-12-24 staging 80 条真实会话回放（80 条评测集的 `eval/check.mjs --live`，不是 CX01 runner）**：79 PASS / 1 FAIL。失败项是 `real-0002`（`known_issue`），触发句「不是我要买这个加工单怎么联系」；客户否定购买意图时系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话，而期望包含「加工单」「工作人员」且不出现客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，目前仍未关闭。
-- 这条 staging 失败不改变 CX01 门禁状态，也不能被 2026-12-16 生产 80/80 的旧结果或 2026-12-28 出口门禁的定向回归覆盖；需要单独修复并补回归，不能写成「测试门禁已落地」。
+- **门禁整体状态没有变化**：仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`；145/145 仅编译 dry-run 通过，证据可用 9/145，1/22 试点 case READY（`REG-R4-P445-001`），21/22 case 仍为 `pending_evidence`；除该试点 case runner 外，其余 runner、故障注入器、浏览器测试未实现，自动化门禁未启用，过渡期 CI 仍只做编译/hash/P0 枚举完整性检查（`GATE_NOT_ENABLED`）。
+- **2026-12-24 staging 80 条真实会话回放（80 条评测集的 `eval/check.mjs --live`，不是 CX01 runner）**：79 PASS / 1 FAIL。失败项是 `real-0002`（`known_issue`），触发句「不是我要买这个加工单怎么联系」；客户否定购买意图时系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)。
+- **2026-12-28 修复 `real-0002` 并补入 CX01 首条试点可执行 case**：修复两处最小代码——`_gateAction462` 增加否定购买守卫，`P479-R2.1` 跳过已有工作人员留言答复不追加热线；staging 与生产全量回放均 80/80 PASS，固定策略回归 27/27 PASS。该故障写为 `REG-R4-P445-001`（9 条 response 断言），pilot runner（`tools/run-real-0002-case.mjs`）在采集到的生产最终响应上 9/9 通过；registry 从 21 case / 136 断言变为 22 case / 145 断言（`cx01-gate-registry-v0.1.1`）。这是一条试点 case 的可执行闭环，不改变 CX01 整体 `GATE_NOT_ENABLED` 的状态，也不能写成「测试门禁已落地」。

@@ -42,6 +42,16 @@ const evidenceReadyNow = {
   chat_log: false,
   task_state: false
 };
+// 试点 case：仅 REG-R4-P445-001（real-0002）有可执行 pilot runner，采集最终 HTTP 响应作为 response 证据。
+// 其他 case / target 仍按 pending_evidence 处理，不改变整体门禁未启用的状态。
+const caseEvidenceReady = {
+  'REG-R4-P445-001': { response: true }
+};
+function isEvidenceReady(caseId, target) {
+  if (evidenceReadyNow[target] === true) return true;
+  const m = caseEvidenceReady[caseId];
+  return !!(m && m[target] === true);
+}
 
 function stableStringify(v) {
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
@@ -111,8 +121,8 @@ for (const c of registry.cases) {
       p0_pattern_classes: classes,
       immutable_p0: a.severity === 'P0',
       evidence_source: evidenceSource[a.target] ?? 'unknown',
-      evidence_status: evidenceStatus[a.target] ?? 'unknown',
-      evidence_available_now: evidenceReadyNow[a.target] === true,
+      evidence_status: isEvidenceReady(c.case_id, a.target) ? 'pilot_runner_ready_final_http_response' : (evidenceStatus[a.target] ?? 'unknown'),
+      evidence_available_now: isEvidenceReady(c.case_id, a.target),
       compile_result: errors.length === 0 ? 'PASS' : 'FAIL',
       compile_errors: errors
     });
@@ -133,7 +143,7 @@ const byOp = {};
 for (const r of rows) byOp[r.op] = (byOp[r.op] ?? 0) + 1;
 const casePreflight = registry.cases.map(c => {
   const req = Array.isArray(c.evidence_requirements) ? c.evidence_requirements : [];
-  const missing = req.filter(t => evidenceReadyNow[t] !== true);
+  const missing = req.filter(t => !isEvidenceReady(c.case_id, t));
   return {
     case_id: c.case_id,
     source: c.source,
@@ -190,7 +200,7 @@ const report = {
     global_errors: errorsGlobal
   },
   evidence_source_status: {
-    response: { source: 'final_http_response', status: evidenceStatus.response, available_now: false, note: 'runner 需在请求返回时捕获最终响应体' },
+    response: { source: 'final_http_response', status: 'partial_pilot_ready', available_now: false, note: '试点 case REG-R4-P445-001 已由 pilot runner 捕获最终响应并通过 9/9 断言；其余 case 仍待 runner 接入' },
     dom: { source: 'browser_dom', status: evidenceStatus.dom, available_now: false, note: 'v0 registry 无 L4 断言' },
     ledger: { source: 'FaultLedger', status: evidenceStatus.ledger, available_now: false, note: 'FaultLedger 尚未实现，需先落适配器' },
     trace: { source: 'context_trace', status: evidenceStatus.trace, available_now: false, note: '需 runner 采集并带 turn_id' },
@@ -205,6 +215,7 @@ const report = {
   },
   by_target: byTarget,
   by_op: byOp,
+  pilot_case_evidence_ready: caseEvidenceReady,
   case_preflight: casePreflight,
   assertions: rows
 };

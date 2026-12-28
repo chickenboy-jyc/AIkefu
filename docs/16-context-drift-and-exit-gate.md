@@ -166,7 +166,7 @@
 - **同品类推荐的源头逻辑未重构**：`sameCategoryCheaper` 仍按名字里是否含「树脂」做泛匹配；本轮是在最终出口门禁拦截跨品类推荐并改成澄清，没有重写推荐召回本身。
 - **出口门禁是定向规则，不是完整状态机**：它覆盖已知的旧 PDF、旧属性、旧推荐、政策夹带商品卡等漂移模式；未来新增出口仍应声明自己的意图类型和锚点来源，不能默认复用旧 `selected`。
 - **验收是定向测试**：15 轮乱问、两批各 15 轮和 27 条回归用于锁住已知问题，不等于真实客户满意度或线上全量零漂移；真实流量仍需继续观察门禁日志。
-- **出口门禁 ≠ CX01 回归门禁**：本文的 `ExitPolicyGate` 是生产最终出口的定向规则拦截，不是 [docs/12](12-regression-gate.md) 的 CX01 回归测试门禁。CX01 目前仍是 `SPEC_FROZEN_GATE_PENDING`（证据可用 0/136、21/21 `pending_evidence`，自动化门禁未启用）；2026-12-24 staging 80 条评测集回放仍是 79/80，`real-0002`（否定购买意图未进入加工单留言流程）失败，见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)，没有被本轮的定向回归覆盖。
+- **出口门禁 ≠ CX01 回归门禁**：本文的 `ExitPolicyGate` 是生产最终出口的定向规则拦截，不是 [docs/12](12-regression-gate.md) 的 CX01 回归测试门禁。CX01 目前仍是 `SPEC_FROZEN_GATE_PENDING`（145/145 仅编译 dry-run，证据可用 9/145，1/22 试点 case READY，21/22 `pending_evidence`，自动化门禁未启用）；2026-12-24 staging 80 条评测集回放暴露的 `real-0002`（否定购买意图未进入加工单留言流程）已于 2026-12-28 修复，staging 与生产均 80/80 PASS，并补为 CX01 首条试点 case `REG-R4-P445-001`（9 条 response 断言，pilot runner 9/9 通过），见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)。这条修复不把 CX01 整体从 `GATE_NOT_ENABLED` 变成已启用。
 
 ---
 

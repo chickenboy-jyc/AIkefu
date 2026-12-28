@@ -1,6 +1,6 @@
 {
   "schema_version": "0.1.0",
-  "registry_version": "cx01-gate-registry-v0.1.0",
+  "registry_version": "cx01-gate-registry-v0.1.1",
   "spec_version": "0.1.0",
   "dsl_version": "0.1.0",
   "fault_policy_version": "0.1.0",
@@ -11,7 +11,8 @@
     "P383 归类为 R3/L2/不变式回归，不属于 R5 依赖故障。",
     "所有断言为可机判定种子；runner 未在本轮实现。",
     "budgets 为首版基线；调整必须走 PR 并附 trace 证据。",
-    "故障注入与合成回归不得进入真实观察样本。"
+    "故障注入与合成回归不得进入真实观察样本。",
+    "2026-12-28：补入首条真实故障试点 case REG-R4-P445-001（real-0002），response 断言可通过 pilot runner 执行；其余 case 仍待证据适配，整体门禁未启用。"
   ],
   "cases": [
     {
@@ -2524,6 +2525,144 @@
       "created_at": "2026-12-23",
       "last_verified_at": null,
       "version": "0.1.0"
+    },
+    {
+      "case_id": "REG-R4-P445-001",
+      "parent_case_id": null,
+      "title": "否定购买 + 加工单联系：进入加工单留言流程，不返回通用下单话术或热线",
+      "source": "real_incident",
+      "traffic_class": "fixed_regression",
+      "risk_domain": "R4",
+      "primary_layer": "L2",
+      "severity": "P1",
+      "invariants": [
+        "INV-NEGATION-PURCHASE-NOT-ORDER-BOUNDARY",
+        "INV-INTERNAL-ORDER-CONTACT-TO-FEEDBACK-CARD"
+      ],
+      "preconditions": {
+        "conversation_id": "real-0002-20261216",
+        "history": [],
+        "ctx_product": null
+      },
+      "turns": [
+        {
+          "role": "user",
+          "text": "不是我要买这个加工单怎么联系"
+        }
+      ],
+      "dependency_profile": {
+        "product_db": "OK",
+        "price": "OK",
+        "stock": "OK",
+        "model": "OK",
+        "write": "NOT_ATTEMPTED"
+      },
+      "budgets": {
+        "max_model_calls": 2,
+        "max_db_queries": 8,
+        "write_attempts_max": 0,
+        "total_deadline_ms": 15000
+      },
+      "assertions": [
+        {
+          "assertion_id": "P445-001-A01",
+          "target": "response",
+          "path": "mode",
+          "op": "eq",
+          "value": "chat",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "加工单联系咨询走 chat 出口"
+        },
+        {
+          "assertion_id": "P445-001-A02",
+          "target": "response",
+          "path": "feedback_card",
+          "op": "exists",
+          "value": true,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "必须展示留言入口卡片"
+        },
+        {
+          "assertion_id": "P445-001-A03",
+          "target": "response",
+          "path": "products.length",
+          "op": "length_eq",
+          "value": 0,
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "加工单联系咨询不得挂商品卡"
+        },
+        {
+          "assertion_id": "P445-001-A04",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "加工单",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "答复必须明确回应用户的加工单咨询"
+        },
+        {
+          "assertion_id": "P445-001-A05",
+          "target": "response",
+          "path": "reply",
+          "op": "contains",
+          "value": "工作人员",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "答复必须说明会由工作人员查看并回复"
+        },
+        {
+          "assertion_id": "P445-001-A06",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "客服电话",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "不得用通用客服电话替代加工单留言入口"
+        },
+        {
+          "assertion_id": "P445-001-A07",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "客服热线",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "不得追加通用客服热线"
+        },
+        {
+          "assertion_id": "P445-001-A08",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "400-965-6618",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "不得把客户导向通用 400 热线"
+        },
+        {
+          "assertion_id": "P445-001-A09",
+          "target": "response",
+          "path": "reply",
+          "op": "not_contains",
+          "value": "上一轮说过一遍",
+          "severity": "P1",
+          "evidence_required": true,
+          "message": "不得回到 repeat_guard 内部话术"
+        }
+      ],
+      "evidence_requirements": [
+        "response"
+      ],
+      "owner": "cx01-gate",
+      "status": "active",
+      "created_at": "2026-12-28",
+      "last_verified_at": "2026-12-28",
+      "version": "0.1.1"
     }
   ],
   "variant_policy": {

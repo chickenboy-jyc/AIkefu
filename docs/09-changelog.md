@@ -2486,3 +2486,30 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 - CX01 回归门禁 v0（docs/12，2026-12-23）仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`：136/136 断言仅编译 dry-run 通过，证据源可用 0/136，21/21 case `pending_evidence`，runner/故障注入/浏览器测试未实现，自动化门禁未启用；
 - 2026-12-24 staging 80 条真实会话回放为 79 PASS / 1 FAIL：`real-0002`（`known_issue`）触发句「不是我要买这个加工单怎么联系」，客户否定购买意图时未正确进入加工单留言流程，实际返回通用下单话术 + 客服电话，见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)；该失败尚未修复/关闭；
 - 2026-12-28 的 `ExitPolicyGate` 是出口定向规则门禁，不是 CX01 回归门禁；定向回归通过不代表 CX01 已启用或 `real-0002` 已解决。
+
+---
+
+## docs-r15 · 2026-12-28 · 修复 `real-0002` 否定购买意图覆盖加工单留言，并把故障补成 CX01 首条试点可执行 case
+
+**问题**：2026-12-24 staging 80 条真实会话回放中，`real-0002` 问句「不是我要买这个加工单怎么联系」没有进入加工单留言流程，最终输出通用下单边界话术和客服热线。拆开看有两层出口打架：
+
+1. 加工单联系分支 P445 已经生成「加工单 + 工作人员留言」答复，但后续 `_gateAction462` 用「我要买」子串命中否定问句里的「不是我要买」，把答复覆盖成下单边界话术，未排除否定语境；
+2. 最终出口 `P479-R2.1` 的混意图补充逻辑命中「买」和「怎么联系」，又给已有工作人员留言答复追加通用客服热线。
+
+**修复（生产与 staging 各改两处，最小改动，不动其他模块）**：
+
+- `_gateAction462` 的「是否下单/我要买」判断前加否定购买守卫：命中「不是/并非…要买/购买/下单/代下」或「不/不要/不想/不需要/别…买/购买/下单/代下」时不再进入下单边界答复，交由 P445 加工单留言分支处理；
+- `P479-R2.1` 混意图补充条件增加守卫：已有 `feedback_card` 且正文含「工作人员」的留言答复，不再追加通用客服热线。
+
+**上线与验证**：
+
+- staging：先备份、`node --check`、重启 staging 进程后实测该问句回复为 P445 加工单留言口径（含「加工单」「工作人员」，`feedback_card=other/manual=1`，0 商品，无客服热线）；staging 80 条实时评测 **80/80 PASS**（`known_issue` 3/3）。
+- 生产：备份、`node --check`、重载 PM2 后实测同上；固定策略回归 **27/27 PASS**；生产 80 条实时评测 **80/80 PASS**（`known_issue` 3/3）；PM2 日志未见新增错误。
+- 边界：修复前该句在 staging 与生产均复现为 `action_boundary_462` + 热线；修复后 80 条回放中的 `real-0002` 已由 FAIL 转 PASS。Issue #1 修复已推送，待 GitHub 侧确认关闭。
+
+**补成 CX01 首条试点可执行 case（不改变门禁整体未启用）**：
+
+- registry 升至 `cx01-gate-registry-v0.1.1`：新增 `REG-R4-P445-001`（9 条 `response` 断言：`mode=chat`、有 `feedback_card`、`products.length=0`、reply 含「加工单」「工作人员」、不含「客服电话」「客服热线」「400-965-6618」「上一轮说过一遍」）；总规模由 21 case / 136 断言变为 **22 case / 145 断言**。
+- 新增试点证据 `pilot/real-0002.fixture.json`（生产最终响应，已脱敏）与 runner `tools/run-real-0002-case.mjs`（支持 fixture 或 `--endpoint` 采集实时响应），该 case 9/9 通过。
+- dry-run 重生成：`145/145` 编译通过，证据可用 **9/145**、`1/22` case READY、`21/22` 仍 `pending_evidence`、`gate_status=SPEC_FROZEN_GATE_PENDING` / `GATE_NOT_ENABLED`。
+- 同步更新 `readme.md`、`docs/12`、`docs/16`、`eval/README.md`、`docs/cx01-regression-gate-v0/README.md`、`ASSERTION-COMPILE-DRYRUN-v0.md` 与 `SHA256SUMS.txt`；公开仓库仍不包含生产 IP、凭据和公司源码。
