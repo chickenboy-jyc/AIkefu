@@ -10,9 +10,9 @@
 | `case_schema_version` | `0.1.0` |
 | `registry_version` | `cx01-gate-registry-v0.1.0` |
 | `fault_policy_version` | `0.1.0` |
-| 状态 | `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；当前证据可用 0/136，21/21 case 为 `pending_evidence`） |
+| 状态 | `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；当前 22 case / 145 断言，证据可用 9/145，仅试点 `REG-R4-P445-001` 可执行，21/22 case 为 `pending_evidence`） |
 | 适用系统 | 苗苗商城 AI 客服 / CX01 架构整改 |
-| 本轮范围 | 冻结规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表、编译 dry-run 与过渡期 CI 方案；不修改生产代码或 Prompt，不实现 runner |
+| 本轮范围 | 冻结规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表、编译 dry-run 与过渡期 CI 方案；不修改生产代码或 Prompt。2026-12-28 增补：真实故障试点 `REG-R4-P445-001`、通用证据包 runner（`tools/cx01-run.mjs`）与 runner 自测；其余 21 case 的适配器、故障注入器与浏览器自动化仍未实现 |
 
 规范性用语：文中“必须”“禁止”为阻断性要求；“建议”为可审批调整项。任何对本文档、DSL、case registry、故障矩阵的修改必须走 PR，并更新版本与 hash。
 
@@ -37,7 +37,7 @@
 ### 1.2 非目标（本轮）
 
 - 不重写全部 Provider；
-- 不实现 runner、故障注入器或浏览器自动化；
+- 初版不实现 runner、故障注入器或浏览器自动化；2026-12-28 已补通用 runner 与 1 条试点 case，其余证据适配器、故障注入器、浏览器自动化仍未实现；
 - 不修改生产代码、Prompt、部署脚本；
 - 不把 L5 真实影子验证替换为合成回归；
 - 不因为门禁建设宣布观察期已就绪或 incident 已关闭。
@@ -48,11 +48,11 @@
 
 | 状态 | 含义 | CI 行为 |
 |---|---|---|
-| `SPEC_FROZEN` | 规格文件、136 断言、编译 dry-run、P0 六类枚举、变体策略、调用预算、环境隔离定稿；后续变更走 PR 与版本号 | 允许合并规格 PR |
+| `SPEC_FROZEN` | 规格文件、断言、编译 dry-run、P0 六类枚举、变体策略、调用预算、环境隔离定稿；后续变更走 PR 与版本号 | 允许合并规格 PR |
 | `SPEC_FROZEN_GATE_PENDING` | 规格已冻结但门禁未启用；证据适配器未接通，存在 `pending_evidence` | 过渡期 CI 只做编译/registry hash/P0 枚举完整性检查，**不阻断合并**，报告标 `GATE_NOT_ENABLED` |
 | `GATE_ENABLED` | 证据适配器接通，P0 断言证据可得率 100%、fixture 同源验证通过、FaultLedger 可产出 `turn_id` 关联 | 接全量门禁；失败按严重级阻断 |
 
-当前状态：`SPEC_FROZEN_GATE_PENDING`。**136/136 编译通过仅证明可编译；证据可用 0/136、21/21 `pending_evidence` 表示门禁当前可执行性为 0。** 不得写成“门禁通过”“基本通过”或“真实观察通过”。
+当前状态：`SPEC_FROZEN_GATE_PENDING`。**145/145 编译通过仅证明可编译；证据可用 9/145（仅 `REG-R4-P445-001` 试点）、1/22 case READY、21/22 `pending_evidence`，整体可执行性 6.21%，门禁仍未启用。** 不得写成“门禁通过”“基本通过”或“真实观察通过”。
 
 ---
 
@@ -290,8 +290,8 @@ actual_customer_response
 当前状态为 `SPEC_FROZEN_GATE_PENDING`，v0 只有 registry 与 dry-run，尚未实现 runner/证据适配器，因此：
 
 - `pending_evidence` 是阻断状态，不是 pass，也不是 skip；报告固定输出 `pending_evidence_cases` 与 `evidence_source_status`；
-- 21/21 `pending_evidence` 时，门禁整体状态为 **`BLOCKED_EVIDENCE`**，不是 `FAIL`，也不是 `PASS`；`blocking_reason=adapter_missing` 或 `evidence_missing`；
-- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：136 条断言编译通过 136、失败 0；当前证据源就绪 0 条，21/21 case 为 `pending_evidence`，**当前可执行性 0%**；
+- 21/22 `pending_evidence` 时，门禁整体状态为 **`BLOCKED_EVIDENCE`**，不是 `FAIL`，也不是 `PASS`；`blocking_reason=adapter_missing` 或 `evidence_missing`；唯一试点 case 通过只代表该 case 可执行，不改变整体阻断；
+- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：145 条断言编译通过 145、失败 0；当前证据可用 9 条（仅试点 `REG-R4-P445-001`），1/22 case READY、21/22 为 `pending_evidence`，**当前整体可执行性 6.21%**；
 - evidence_required=true 但证据源未接入时，runner 必须 fail-closed 并输出 `missing_evidence_source`，不输出 `assertion_failed`，避免把适配器问题误归因为业务回归；
 - 证据源现状：`response` / `trace` / `metrics` 需 runner 在请求时捕获并带 `turn_id`；`FaultLedger` 尚未实现；`ai_chat_logs` 当前写入点未见 `turn_id` 字段，需适配器；`TaskState` 需隔离快照；`dom` 在 v0 无 L4 断言；
 - 适配器未就绪时 case 只能标 `pending_evidence` 并在部署前阻断，不能写成“通过”或“跳过”；适配器就绪并经 fixture 验证后，才能转为 READY 参与真实门禁结论。
@@ -307,7 +307,7 @@ actual_customer_response
 
 ### 8.5 过渡期 CI 行为
 
-GATE 未启用前，CI 不允许直接用 21/21 `pending_evidence` 阻断所有 PR，也不允许把 `pending_evidence` 当 pass/skip。采用方案 A（推荐，见 `TRANSITION-CI-PLAN-v0.md`）：
+GATE 未启用前，CI 不允许直接用 21/22 `pending_evidence` 阻断所有 PR，也不允许把 `pending_evidence` 当 pass/skip。采用方案 A（推荐，见 `TRANSITION-CI-PLAN-v0.md`）：
 
 - 过渡期 CI 只跑“断言编译检查 + registry hash 校验 + P0 六类枚举完整性检查”；
 - 不执行断言；报告 `gate_status=SPEC_FROZEN_GATE_PENDING`、`gate_mode=GATE_NOT_ENABLED`、`deployment_decision=NOT_APPLIED`（不阻断合并）；
@@ -449,7 +449,7 @@ artifact_sha
 1. `CX01-REGRESSION-GATE-v0.md`（本文件）
 2. `ASSERTION-DSL-v0.md`
 3. `FAULT-MATRIX-v0.md`
-4. `CASE-REGISTRY-v0.json`（21 case / 136 断言，仅基础种子，不含变体）
+4. `CASE-REGISTRY-v0.json`（22 case / 145 断言：原 21 条基础种子 + 1 条试点 `REG-R4-P445-001`，不含变体）
 5. `WAIVER-TEMPLATE-v0.md`
 6. `REPORT-TEMPLATE-v0.md`
 7. `MIGRATION-MAP-v0.md`
@@ -458,4 +458,4 @@ artifact_sha
 10. `tools/dryrun-check.mjs`（dry-run 校验脚本）
 11. `SHA256SUMS.txt`
 
-规格已冻结为 `SPEC_FROZEN_GATE_PENDING`；启用前按 8.4 顺序补证据；启用后接最小 CI 和部署前门禁。本轮不实现 runner、不修改生产代码或 Prompt。
+规格已冻结为 `SPEC_FROZEN_GATE_PENDING`；启用前按 8.4 顺序补证据；启用后接最小 CI 和部署前门禁。2026-12-28 已补通用 runner 与 1 条试点 case，其余适配器和故障注入仍未实现；不改生产代码或 Prompt。

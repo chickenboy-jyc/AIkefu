@@ -100,6 +100,7 @@ P0 断言 `waivable` 恒为 false，六类模式不允许被 P1 豁免覆盖。
 
 - case：`REG-R4-P445-001`，来源 `real-0002`，输入「不是我要买这个加工单怎么联系」。
 - 断言：9 条 `response` 断言——`mode=chat`、有 `feedback_card`、`products.length=0`、reply 含「加工单」「工作人员」，且不含「客服电话」「客服热线」「400-965-6618」「上一轮说过一遍」。
-- runner：`tools/run-real-0002-case.mjs --fixture pilot/real-0002.fixture.json`（也可 `--endpoint` 对实时接口采集最终响应）。
-- 证据：`pilot/real-0002.fixture.json` 为 2026-12-28 生产最终响应；staging 与生产 80 条真实会话评测均 80/80 PASS，`real-0002` 已从 FAIL 转为 PASS。
+- runner：通用 runner `tools/cx01-run.mjs --case REG-R4-P445-001`（默认读取 `pilot/REG-R4-P445-001.evidence.json`；也可用 `--fixture` 指向单 case 证据包/旧版响应 fixture）；旧版单 case runner `tools/run-real-0002-case.mjs` 保留向后兼容。
+- 证据：`pilot/REG-R4-P445-001.evidence.json` 与旧版 `pilot/real-0002.fixture.json` 为 2026-12-28 生产最终响应；staging 与生产 80 条真实会话评测均 80/80 PASS，`real-0002` 已从 FAIL 转为 PASS。
+- 自测：`tools/test-cx01-runner.mjs` 14/14 通过（覆盖试点通过、坏回复失败、缺证据 `BLOCKED_EVIDENCE`、path 缺失不误判通过、P0 不可豁免、全量 1 executed / 21 pending）；CI 增加 runner 自测 + 试点 case 两步，仍不执行其余 21 case。
 - 边界：这只是 1 条试点 case 的可执行闭环；原 21 条 case 仍 `pending_evidence`，CX01 整体门禁仍未启用。

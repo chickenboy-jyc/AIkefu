@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R4-P445-001",
+  "captured_at": "2026-12-28T06:15:30.113Z",
+  "source": "production-local-3001",
+  "artifact_sha": null,
+  "request": {
+    "text": "不是我要买这个加工单怎么联系",
+    "history": [],
+    "miss_count": 0
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "明白，老师是想联系负责义齿加工的工作人员，咨询这张加工单的事情，不是要购买它。\n这边可以帮老师留个言，老师简单写一下要咨询的问题和加工单编号，再留下联系电话。工作人员会在工作时间查看并给老师回复。\n另外这次没留联系方式，客服处理完可能找不到老师。方便的话把手机号填在下面的表里，我记到这条单号上。",
+      "products": [],
+      "feedback_card": {
+        "reason": "other",
+        "prefill": "咨询义齿加工单的事情，联系电话：",
+        "manual": 1
+      },
+      "ai_generated": 0
+    }
+  }
+}

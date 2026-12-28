@@ -160,9 +160,9 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 | 回答不是模型随口编的 | [demo/index.html](demo/index.html) → [Pages](https://chickenboy-jyc.github.io/AIkefu/) | 12 条生产接口原样回放（2026-12-16 实采），每条标“走的哪条路”；**故意保留 2 条已知缺陷** |
 | 三版本排查能看见 | [案例台 · 三版本案例](https://chickenboy-jyc.github.io/AIkefu/#lab) | P445 / P446 / 普通问价 / 已知缺陷；标注每段是实采、规则直出还是未公开留档 |
 | 三版本是否真的落生产日志 | [docs/08-observability.md](docs/08-observability.md) | P447 用 `AsyncLocalStorage` 按请求隔离记录三版本，全部旁路 try/catch；4 条实测覆盖规则直出（model_raw 为空）、商品模型改写链、P444 交易事实层改写 |
-| 真实会话回归基线 | [eval/README.md](eval/README.md) | 80 条脱敏真实会话（77 baseline + 3 known_issue）；`node eval/check.mjs` 离线校验，`--live` 可回放目标接口；**2026-12-24 staging 回放 79/80，`real-0002` 失败，见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)** |
+| 真实会话回归基线 | [eval/README.md](eval/README.md) | 80 条脱敏真实会话（77 baseline + 3 known_issue）；`node eval/check.mjs` 离线校验，`--live` 可回放目标接口；2026-12-24 staging 暴露 `real-0002` 失败，2026-12-28 修复后 staging 与生产回放均 80/80 PASS，[Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1) 已关闭 |
 | 文档里的数字不是手写编的 | [tools/collect-facts.sh](tools/collect-facts.sh) | 在生产机跑一遍，14 项与 [tools/facts.json](tools/facts.json) 逐项对得上（2026-12-16 实采 14/14） |
-| 文档和代码没漂 | [.github/workflows/](.github/workflows/) | 每次 push 跑五道闸：数字断言 + demo 结构检查 + 切片脱敏检查 + 技术样本自测（15 条）+ 真实会话评测集（80 条） |
+| 文档和代码没漂 | [.github/workflows/](.github/workflows/) | 每次 push 跑六道闸：数字断言 + demo 结构检查 + 切片脱敏检查 + 技术样本自测（15 条）+ 真实会话评测集（80 条）+ CX01 runner 自测与试点 case（9 条 response 断言；仅 1/22 试点可执行，整体门禁仍未启用） |
 | 跑一下公开技术样本 | [samples/run-tests.mjs](samples/run-tests.mjs) | 零依赖 `node samples/run-tests.mjs`；签名、话术扫描、转人工口径的机器断言，不调模型不连库 |
 | 想看看代码长什么样 | [slices/](slices/) | 415 行框架：总开关(39) / 转人工(102) / 失败留痕(134) / 文案骨架(39) / 照片签名(62) / 话术扫描(39)。业务主体 37,101 行不公开 |
 | 它出过错、错在哪 | [docs/07-rejected.md](docs/07-rejected.md)、[docs/09-changelog.md](docs/09-changelog.md) | 五个被数据否决的方案；五十多条改动与回退记录 |

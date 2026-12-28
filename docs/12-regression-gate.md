@@ -75,11 +75,11 @@
 ## 当前边界
 
 - 本轮未修改生产代码、Prompt、部署脚本；
-- 未实现 runner、故障注入器、浏览器测试；
+- 初版未实现 runner、故障注入器、浏览器测试；2026-12-28 已补通用证据包 runner 与 1 条试点 case，其余 21 case 的证据适配器、故障注入器、浏览器测试仍未实现；
 - L5 真实观察期门槛不因门禁建设改变：真实样本 ≥200、覆盖三类 + 一个新品类、≥7 天、`context_drift_critical=0`，当前状态仍为 `collecting`。
 
 ## 后续状态（2026-12-28 补记）
 
-- **门禁整体状态没有变化**：仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`；145/145 仅编译 dry-run 通过，证据可用 9/145，1/22 试点 case READY（`REG-R4-P445-001`），21/22 case 仍为 `pending_evidence`；除该试点 case runner 外，其余 runner、故障注入器、浏览器测试未实现，自动化门禁未启用，过渡期 CI 仍只做编译/hash/P0 枚举完整性检查（`GATE_NOT_ENABLED`）。
+- **门禁整体状态没有变化**：仍是 `SPEC_FROZEN_GATE_PENDING` / `BLOCKED_EVIDENCE`；145/145 仅编译 dry-run 通过，证据可用 9/145，1/22 试点 case READY（`REG-R4-P445-001`），21/22 case 仍为 `pending_evidence`；通用证据包 runner（`tools/cx01-run.mjs`）与 runner 自测（14/14）已实现，但其余 21 case 的证据适配器、故障注入器、浏览器测试未实现，自动化门禁未启用，过渡期 CI 只执行 runner 自测 + 试点 case，仍不做全量断言阻断（`GATE_NOT_ENABLED`）。
 - **2026-12-24 staging 80 条真实会话回放（80 条评测集的 `eval/check.mjs --live`，不是 CX01 runner）**：79 PASS / 1 FAIL。失败项是 `real-0002`（`known_issue`），触发句「不是我要买这个加工单怎么联系」；客户否定购买意图时系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)。
-- **2026-12-28 修复 `real-0002` 并补入 CX01 首条试点可执行 case**：修复两处最小代码——`_gateAction462` 增加否定购买守卫，`P479-R2.1` 跳过已有工作人员留言答复不追加热线；staging 与生产全量回放均 80/80 PASS，固定策略回归 27/27 PASS。该故障写为 `REG-R4-P445-001`（9 条 response 断言），pilot runner（`tools/run-real-0002-case.mjs`）在采集到的生产最终响应上 9/9 通过；registry 从 21 case / 136 断言变为 22 case / 145 断言（`cx01-gate-registry-v0.1.1`）。这是一条试点 case 的可执行闭环，不改变 CX01 整体 `GATE_NOT_ENABLED` 的状态，也不能写成「测试门禁已落地」。
+- **2026-12-28 修复 `real-0002` 并补入 CX01 首条试点可执行 case**：修复两处最小代码——`_gateAction462` 增加否定购买守卫，`P479-R2.1` 跳过已有工作人员留言答复不追加热线；staging 与生产全量回放均 80/80 PASS，固定策略回归 27/27 PASS。该故障写为 `REG-R4-P445-001`（9 条 response 断言），通用 runner（`tools/cx01-run.mjs`）在采集到的生产最终响应上 9/9 通过；registry 从 21 case / 136 断言变为 22 case / 145 断言（`cx01-gate-registry-v0.1.1`）。runner 自测 14/14 通过，覆盖缺证据 `BLOCKED_EVIDENCE`、坏回复失败、path 缺失不误判通过、P0 不可豁免；这是一条试点 case 的可执行闭环，不改变 CX01 整体 `GATE_NOT_ENABLED` 的状态，也不能写成「测试门禁已落地」。

@@ -2513,3 +2513,23 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 - 新增试点证据 `pilot/real-0002.fixture.json`（生产最终响应，已脱敏）与 runner `tools/run-real-0002-case.mjs`（支持 fixture 或 `--endpoint` 采集实时响应），该 case 9/9 通过。
 - dry-run 重生成：`145/145` 编译通过，证据可用 **9/145**、`1/22` case READY、`21/22` 仍 `pending_evidence`、`gate_status=SPEC_FROZEN_GATE_PENDING` / `GATE_NOT_ENABLED`。
 - 同步更新 `readme.md`、`docs/12`、`docs/16`、`eval/README.md`、`docs/cx01-regression-gate-v0/README.md`、`ASSERTION-COMPILE-DRYRUN-v0.md` 与 `SHA256SUMS.txt`；公开仓库仍不包含生产 IP、凭据和公司源码。
+
+---
+
+## docs-r16 · 2026-12-28 · CX01 通用证据包 runner 与 runner 自测：只执行试点 case，不自行启用门禁
+
+**背景**：CX01 此前只有一个只针对 `real-0002` 的单 case runner；其余 21 case 缺证据适配器，门禁整体仍是 `SPEC_FROZEN_GATE_PENDING`。按 8.4 的启用顺序，先把 runner 骨架与 fail-closed 语义做成通用件，再等 `turn_id` / FaultLedger 等证据适配器接入。
+
+**新增**：
+
+- `tools/cx01-run.mjs`：通用证据包 runner（零依赖）。读取 registry 做编译校验；按 `evidence_requirements` 做预检，缺任一证据域即 `pending_evidence` / `BLOCKED_EVIDENCE`（不是 pass，也不是 skip）；支持 DSL 的 18 个 op（含 `no_card_matching`、`ledger_match`、`counter_lte`、通配 path）；`--waivers` 元检查拒绝 P0/P0 模式豁免、过期或 hash 不匹配豁免；输出报告带 `registry_hash` / `registry_file_sha256` / 汇总与逐断言结果；只有 `registry.status === "GATE_ENABLED"` 才输出 `GATE_ENABLED`，runner 不自行翻状态。
+- `pilot/REG-R4-P445-001.evidence.json`：通用证据包格式的试点证据（`evidence.response`，来源为 2026-12-28 生产最终响应）；旧版 `pilot/real-0002.fixture.json` 与 `tools/run-real-0002-case.mjs` 保留向后兼容。
+- `tools/test-cx01-runner.mjs`：14 条 runner 自测全部通过（试点 9/9 PASS；坏回复 exit 1；缺证据 exit 3 + `BLOCKED_EVIDENCE`；缺 path 不误判通过；P0 豁免 exit 2；全量 1 executed / 21 pending 且 `gate_mode=GATE_NOT_ENABLED`）。
+
+**CI 与文档**：
+
+- CI 增加第 6 道检查：runner 自测 + `cx01-run.mjs --case REG-R4-P445-001`；只强制 1 条试点 case，不执行其余 21 case，不阻断全量门禁（门禁仍未启用）。
+- 同步修正 `docs/cx01-regression-gate-v0` 主规格、README、dry-run 说明、过渡期 CI 方案和 `docs/12`、`readme.md` 中残留的旧数字（136/21、0/136、21/21）；统一为 22 case / 145 断言、证据可用 9/145、1/22 READY、21/22 `pending_evidence`。
+- 同时修正 `readme.md` 验证表里 `real-0002` 的陈旧状态：Issue #1 已关闭，staging/生产 80/80 PASS。
+
+**边界**：通用 runner 可执行不等于全量门禁已启用；P383 的 trace/metrics/ledger/chat_log 证据、R5 F01–F12 的 FaultLedger 与故障注入仍未接入；L5 观察门槛未改变。

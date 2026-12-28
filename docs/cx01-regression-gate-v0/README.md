@@ -3,9 +3,9 @@
 - `spec_version`: `0.1.0`
 - `dsl_version`: `0.1.0`
 - `case_schema_version`: `0.1.0`
-- `registry_version`: `cx01-gate-registry-v0.1.0`
+- `registry_version`: `cx01-gate-registry-v0.1.1`
 - `fault_policy_version`: `0.1.0`
-- `status`: `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；2026-12-28 补入试点 case `REG-R4-P445-001` 后共 22 case / 145 断言，证据可用 9/145，1/22 试点可执行，21/22 case 仍为 `pending_evidence`，整体可执行性 6.21%）
+- `status`: `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；2026-12-28 补入试点 case `REG-R4-P445-001` 后共 22 case / 145 断言，证据可用 9/145，1/22 试点可执行，21/22 case 仍为 `pending_evidence`，整体可执行性 6.21%；已实现通用证据包 runner 与 runner 自测，CI 只执行试点 case 与自测，不执行全量门禁）
 
 ## 文件索引
 
@@ -16,8 +16,11 @@
 | `FAULT-MATRIX-v0.md` | 12 类故障注入矩阵、调用预算、禁止动作、客户话术模板、验收断言 |
 | `CASE-REGISTRY-v0.json` | 首批 case registry：VDW/P383 9 条基础种子 + R5 故障 12 条基础种子 + 2026-12-28 试点 `REG-R4-P445-001`，共 22 case / 145 断言；不含变体 |
 | `ASSERTION-COMPILE-DRYRUN-v0.md` / `.json` | 逐条断言编译与证据来源 dry-run：145/145 编译通过，证据可用 9/145，1/22 试点 case READY，21/22 仍 `pending_evidence`，整体门禁未启用 |
-| `pilot/real-0002.fixture.json` | 试点 case `REG-R4-P445-001` 的生产最终响应证据（已脱敏，不含 IP/凭据） |
-| `tools/run-real-0002-case.mjs` | 试点 case 的 response 断言 runner：支持读取 fixture 或用 `--endpoint` 采集实时最终响应 |
+| `pilot/real-0002.fixture.json` | 试点 case `REG-R4-P445-001` 的旧版原始捕获（生产最终响应，已脱敏，不含 IP/凭据） |
+| `pilot/REG-R4-P445-001.evidence.json` | 通用证据包格式的试点证据（`evidence.response`），供 `cx01-run.mjs` 默认发现 |
+| `tools/run-real-0002-case.mjs` | 旧版单 case pilot runner（保留向后兼容）：支持读取 fixture 或用 `--endpoint` 采集实时最终响应 |
+| `tools/cx01-run.mjs` | 通用证据包 runner：编译校验、证据预检 fail-closed、全 DSL 断言、P0 豁免元检查、报告输出；当前只执行 1/22 试点 case，不会自行把门禁置为启用 |
+| `tools/test-cx01-runner.mjs` | runner 自测（14 条）：试点通过、坏回复失败、缺证据 `BLOCKED_EVIDENCE`、path 缺失不误判通过、P0 不可豁免、全量 1 executed / 21 pending |
 | `TRANSITION-CI-PLAN-v0.md` | 过渡期 CI 方案 A：只跑编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED` |
 | `tools/dryrun-check.mjs` | 断言编译 dry-run 校验脚本 |
 | `WAIVER-TEMPLATE-v0.md` | P1 断言级豁免模板、失效规则、审批流、门禁自身故障临时放行 |
@@ -28,6 +31,6 @@
 ## 本轮明确未做
 
 - 不修改生产代码或 Prompt；
-- 不实现 runner、故障注入器或浏览器测试；
+- 通用 runner 与 1 条试点 case 已实现；其余 21 case 的证据适配器（P383 的 trace/metrics/ledger/chat_log、R5 的 FaultLedger + 故障注入）、故障注入器与浏览器测试尚未实现；CI 只做 runner 自测 + 试点 case，不执行全量断言语义门禁；
 - 不改变观察期门槛：L5 真实影子继续按 `真实样本 >= 200、覆盖三类 + 一个新品类、>= 7 天、context_drift_critical = 0` 执行，状态仍为 `collecting`；
 - 不把合成/故障注入结果表述为真实客户验证通过。
