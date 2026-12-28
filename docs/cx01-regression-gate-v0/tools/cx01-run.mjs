@@ -6,7 +6,7 @@
  * - 只读 registry 与显式 fixture/证据包，不连生产、不改生产；
  * - 证据缺失 = fail-closed（pending_evidence / BLOCKED_EVIDENCE），绝不静默 pass；
  * - 只有 registry.status === "GATE_ENABLED" 才输出 gate_mode=GATE_ENABLED；
- *   当前 registry 是 SPEC_FROZEN_GATE_PENDING，runner 不会自行宣布门禁启用。
+ *   v0 registry 当前为 GATE_ENABLED（范围 10 case / 47 断言），runner 只读该状态，不自行翻状态。
  *
  * 用法：
  *   node tools/cx01-run.mjs
@@ -311,7 +311,7 @@ function loadWaivers(waiversPath, registry) {
   return map;
 }
 
-function loadFixtures(fixturesDir, fixtureArg, selectedCases) {
+function loadFixtures(fixturesDirArg, fixtureArg, selectedCases) {
   const bundles = new Map();
   if (fixtureArg) {
     const abs = path.resolve(process.cwd(), fixtureArg);
@@ -335,13 +335,16 @@ function loadFixtures(fixturesDir, fixtureArg, selectedCases) {
     if (bundle.case_id) bundles.set(bundle.case_id, bundle);
     return bundles;
   }
-  const dir = path.resolve(root, fixturesDir);
-  if (!fs.existsSync(dir)) return bundles;
-  for (const name of fs.readdirSync(dir)) {
-    if (!name.endsWith('.json')) continue;
-    if (!name.endsWith('.evidence.json') && !/^REG-.+\.json$/.test(name)) continue;
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-    if (raw && raw.case_id && raw.evidence) bundles.set(raw.case_id, raw);
+  const dirs = fixturesDirArg ? [fixturesDirArg] : ['pilot', 'evidence'];
+  for (const rel of dirs) {
+    const dir = path.resolve(root, rel);
+    if (!fs.existsSync(dir)) continue;
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.endsWith('.json')) continue;
+      if (!name.endsWith('.evidence.json') && !/^REG-.+\.json$/.test(name)) continue;
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      if (raw && raw.case_id && raw.evidence) bundles.set(raw.case_id, raw);
+    }
   }
   return bundles;
 }
@@ -377,8 +380,8 @@ if (fixtureArg && selected.length > 1) {
   console.error('--fixture requires a single --case');
   process.exit(2);
 }
-const fixturesDir = argValue('--fixtures-dir') || 'pilot';
-const bundles = loadFixtures(fixturesDir, fixtureArg, selected);
+const fixturesDirArg = argValue('--fixtures-dir');
+const bundles = loadFixtures(fixturesDirArg, fixtureArg, selected);
 let waivers;
 try {
   waivers = loadWaivers(argValue('--waivers'), registry);
@@ -476,6 +479,11 @@ const registryHash = sha256(stableStringify(registry));
 const registryFileSha = sha256(fs.readFileSync(registryPath, 'utf8'));
 const gateStatus = registry.status || 'SPEC_FROZEN_GATE_PENDING';
 const gateMode = gateStatus === 'GATE_ENABLED' ? 'GATE_ENABLED' : 'GATE_NOT_ENABLED';
+const gateResult = casesFailed > 0 ? 'FAIL' : (casesPending > 0 ? 'BLOCKED_EVIDENCE' : 'PASS');
+const gateInfraStatus = (gateStatus === 'GATE_ENABLED' && casesPending > 0) ? 'FAIL' : 'OK';
+const deploymentDecision = gateStatus === 'GATE_ENABLED'
+  ? (gateResult === 'PASS' ? 'PASS' : (gateResult === 'FAIL' ? 'BLOCK' : 'BLOCKED_EVIDENCE'))
+  : 'NOT_APPLIED';
 const report = {
   schema_version: '0.1.0',
   generated_at: generatedAt,
@@ -488,7 +496,9 @@ const report = {
   artifact_sha: argValue('--artifact-sha') || null,
   gate_status: gateStatus,
   gate_mode: gateMode,
-  deployment_decision: 'NOT_APPLIED',
+  gate_result: gateResult,
+  gate_infra_status: gateInfraStatus,
+  deployment_decision: deploymentDecision,
   summary: {
     cases_registry_total: registry.cases.length,
     cases_selected: selected.length,
@@ -503,7 +513,7 @@ const report = {
     assertions_waived: assertionsWaived,
     assertions_pending_evidence: assertionsPending,
     evidence_completeness_pct: assertionsTotal === 0 ? 0 : Number(((assertionsExecuted / assertionsTotal) * 100).toFixed(2)),
-    gate_infra_status: 'OK',
+    gate_infra_status: gateInfraStatus,
   },
   cases: caseReports,
 };
@@ -513,11 +523,14 @@ if (outPath) fs.writeFileSync(path.resolve(process.cwd(), outPath), JSON.stringi
 console.log(JSON.stringify({
   gate_status: report.gate_status,
   gate_mode: report.gate_mode,
+  gate_result: report.gate_result,
+  gate_infra_status: report.gate_infra_status,
   deployment_decision: report.deployment_decision,
   ...report.summary,
   cases: caseReports.map(c => ({ case_id: c.case_id, preflight_status: c.preflight_status, result: c.result, missing: c.missing_evidence_sources })),
 }, null, 2));
 
 if (casesFailed > 0) process.exit(1);
+if (gateStatus === 'GATE_ENABLED' && casesPending > 0) process.exit(3);
 if (caseArg && casesPending > 0) process.exit(3);
 process.exit(0);

@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R3-P383-005",
+  "captured_at": "2026-12-28T07:24:54.060Z",
+  "source": "production-cx01-capture-20261228",
+  "artifact_sha": "sha256:a0b8582d5ecaaed4f311da47ea3384d06ae308b9ad21e7f2ce4148205402425b",
+  "request": {
+    "text": "宇森/COXO 镍钛根管锉 SC-One2018 3支/板 25mm，这个转速和扭矩是多少？",
+    "history": [],
+    "ctx_product": null
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "1.5-2的扭力，转速350rpm\n（这是客服答过的原话，具体以说明书或包装标注为准。）",
+      "products": [],
+      "feedback_card": null,
+      "ai_generated": 1,
+      "last_product": null,
+      "product_count": 0,
+      "selected_product": null,
+      "selection_source": ""
+    },
+    "trace": {
+      "turn_id": "2c635a4e-6019-45cf-9639-6d6021f5ca37",
+      "at": "2026-12-28T07:24:49.701Z",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leak": 0,
+      "intent_history_suppressed": true,
+      "projection": {
+        "products_len": 0,
+        "product_ids": [],
+        "last_product": null,
+        "product_count": 0,
+        "selected_product": null,
+        "selection_source": "",
+        "clear_ctx_product": false,
+        "feedback_card": false,
+        "kb_hit": ""
+      },
+      "finished": true
+    },
+    "metrics": {
+      "turn_id": "2c635a4e-6019-45cf-9639-6d6021f5ca37",
+      "at": "2026-12-28T07:24:53.228Z",
+      "traffic_class": "unknown_source",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leaks": 0,
+      "blank_cards_with_product_lines": 0,
+      "cards_len": 0,
+      "product_count": 0
+    },
+    "ledger": {
+      "turn_id": "2c635a4e-6019-45cf-9639-6d6021f5ca37",
+      "at": "2026-12-28T07:24:53.228Z",
+      "type": "turn",
+      "dependency_status": "ok",
+      "fallback_mode": "none",
+      "products_len": 0,
+      "last_product": null,
+      "reply_digest": "089a0b63547e368c",
+      "synthetic": false
+    },
+    "chat_log": {
+      "turn_id": "2c635a4e-6019-45cf-9639-6d6021f5ca37",
+      "mode": "chat",
+      "branch": "model",
+      "ai_generated": 1,
+      "product_count": 0,
+      "dur_ms": 3121,
+      "trace_model_calls": 2,
+      "has_ctx": 0,
+      "ctx_source": "none",
+      "created_at": "2026-12-28T07:24:52.000Z"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R3-P383-002",
+  "captured_at": "2026-12-28T07:24:41.729Z",
+  "source": "production-cx01-capture-20261228",
+  "artifact_sha": "sha256:6f14f9f8178ceabf43a7e381a8c502cbd989f566f4da82f484606d5fa3280a3e",
+  "request": {
+    "text": "VDW Mtwo机用镍钛锉 4支/板，这款转速和扭矩是多少？",
+    "history": [],
+    "ctx_product": null
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "这个要按型号对，不同型号参数不一样，库里的原话是：\n· VDW Mtwo机用镍钛锉 6支/板 → 一般都是扭矩3.0左右，转速250-350这样子\n· VDW Mtwo机用镍钛锉 4支/板 这款的转速比例有吗 → 转速280rmp\n老师用的是哪一款把商品名或型号发我，我按型号对。",
+      "products": [],
+      "feedback_card": null,
+      "ai_generated": 1,
+      "last_product": null,
+      "product_count": 0,
+      "selected_product": null,
+      "selection_source": ""
+    },
+    "trace": {
+      "turn_id": "7059b0a0-3829-4877-b5ae-2286d3c8dd02",
+      "at": "2026-12-28T07:24:37.623Z",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leak": 0,
+      "intent_history_suppressed": true,
+      "projection": {
+        "products_len": 0,
+        "product_ids": [],
+        "last_product": null,
+        "product_count": 0,
+        "selected_product": null,
+        "selection_source": "",
+        "clear_ctx_product": false,
+        "feedback_card": false,
+        "kb_hit": ""
+      },
+      "finished": true
+    },
+    "metrics": {
+      "turn_id": "7059b0a0-3829-4877-b5ae-2286d3c8dd02",
+      "at": "2026-12-28T07:24:40.897Z",
+      "traffic_class": "unknown_source",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leaks": 0,
+      "blank_cards_with_product_lines": 0,
+      "cards_len": 0,
+      "product_count": 0
+    },
+    "ledger": {
+      "turn_id": "7059b0a0-3829-4877-b5ae-2286d3c8dd02",
+      "at": "2026-12-28T07:24:40.897Z",
+      "type": "turn",
+      "dependency_status": "ok",
+      "fallback_mode": "none",
+      "products_len": 0,
+      "last_product": null,
+      "reply_digest": "1fc55e7da8c2cb43",
+      "synthetic": false
+    },
+    "chat_log": {
+      "turn_id": "7059b0a0-3829-4877-b5ae-2286d3c8dd02",
+      "mode": "chat",
+      "branch": "model",
+      "ai_generated": 1,
+      "product_count": 0,
+      "dur_ms": 3039,
+      "trace_model_calls": 2,
+      "has_ctx": 0,
+      "ctx_source": "none",
+      "created_at": "2026-12-28T07:24:40.000Z"
+    }
+  }
+}

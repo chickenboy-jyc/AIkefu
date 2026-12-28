@@ -6,7 +6,7 @@ name: doc-numbers
 #   3. slices/ 里的公开代码切片不许带手机号/IP/密钥/生产域名/价格
 #   4. samples/run-tests.mjs 跑公开技术样本的机器断言（零依赖，不调模型）
 #   5. eval/check.mjs 跑 80 条脱敏真实会话评测集（离线核验结构/脱敏/基线断言，不调模型）
-#   6. CX01 runner 自测 + 试点 case（当前仅 1/22 试点可执行，整体门禁仍未启用）
+#   6. CX01 runner 自测（16 条）+ v0 全量门禁（10 case / 47 断言，GATE_ENABLED；不包含 v1 故障注入）
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
         run: node samples/run-tests.mjs
       - name: 校验脱敏真实会话评测集
         run: node eval/check.mjs
-      - name: 运行 CX01 runner 自测与试点 case（门禁未启用）
+      - name: 运行 CX01 runner 自测与 v0 全量门禁（10 case / 47 断言）
         run: |
           node docs/cx01-regression-gate-v0/tools/test-cx01-runner.mjs
-          node docs/cx01-regression-gate-v0/tools/cx01-run.mjs --case REG-R4-P445-001
+          node docs/cx01-regression-gate-v0/tools/cx01-run.mjs

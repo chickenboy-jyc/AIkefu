@@ -84,7 +84,7 @@ node eval/check.mjs --live --endpoint=https://mmmclaw.com/v1/ai/guide --limit=10
 - 每条请求使用独立 `x-kf-device: eval-<id>-<时间>-<序号>` 和 `x-test-src: eval`，不会影响 `src='real'` 统计，也不会触发按设备频率限制；会在 `ai_chat_logs` 留下 `src='eval'` 行，如不需要可按 `src='eval'` 清理。
 - 2026-12-16 生产本机全量回放结果：**80/80 PASS，known_issue 3/3 已修复**。注意这是“窄断言通过”，不是语义正确率 100%。
 - **2026-12-24 staging 全量回放结果：79/80 PASS，1 FAIL = `real-0002`（`known_issue`）**。触发句「不是我要买这个加工单怎么联系」是客户否定购买意图，系统没有正确进入加工单留言流程，实际返回通用下单话术 + 客服电话；期望包含「加工单」「工作人员」且不出现客服电话。记录见 [Issue #1](https://github.com/chickenboy-jyc/AIkefu/issues/1)。
-- **2026-12-28 修复后全量回放：staging 80/80 PASS，生产 80/80 PASS（`known_issue` 3/3）**。修复两处：`_gateAction462` 增加否定购买守卫，避免「不是我要买」被「我要买」子串命中；`P479-R2.1` 跳过已有工作人员留言答复，不再追加通用客服热线。生产另跑固定策略回归 27/27 PASS。修复后生产最终响应已脱敏保存为 CX01 试点 case 证据，见 `docs/cx01-regression-gate-v0/pilot/real-0002.fixture.json`；注意这只是 1 条试点 case，CX01 回归门禁整体仍未启用。
+- **2026-12-28 修复后全量回放：staging 80/80 PASS，生产 80/80 PASS（`known_issue` 3/3）**。修复两处：`_gateAction462` 增加否定购买守卫，避免「不是我要买」被「我要买」子串命中；`P479-R2.1` 跳过已有工作人员留言答复，不再追加通用客服热线。生产另跑固定策略回归 27/27 PASS。修复后生产最终响应已脱敏保存为 CX01 case `REG-R4-P445-001` 的证据，见 `docs/cx01-regression-gate-v0/pilot/REG-R4-P445-001.evidence.json`；CX01 v0 现已按 10 条可取证 case（P383 9 条 + P445 1 条）启用，47/47 断言通过，但 12 条 R5 故障注入 F01–F12 仍在 v1 未实现，不计入 v0。
 - `--limit=N` 只跑前 N 条；`--out=路径` 输出 JSON 报告。
 - 回放会真实调用模型：有额度/成本，不要频繁全量跑。
 

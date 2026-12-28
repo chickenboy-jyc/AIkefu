@@ -1,7 +1,7 @@
 # CX01 断言 DSL v0
 
 - `dsl_version`: `0.1.0`
-- `status`: SPEC_FROZEN_GATE_PENDING
+- `status`: `GATE_ENABLED`（DSL 本身沿用 v0 冻结版本；v0 范围 10 case / 47 断言已启用，47/47 PASS；F01–F12 故障注入移至 v1 未实现）
 - 用途：把 case 的期望/禁止断言编译为机器可判定检查，禁止用自然语言描述代替断言。
 
 ## 1. 断言对象

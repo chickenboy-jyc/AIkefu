@@ -1,7 +1,9 @@
-# CX01 过渡期 CI 方案 v0（方案 A）
+# CX01 过渡期 CI 方案 v0（方案 A，历史文档）
 
-- 适用状态：`SPEC_FROZEN_GATE_PENDING`
-- 目标状态：`GATE_ENABLED`
+> **当前状态（2026-12-28 更新）**：CX01 v0 已启用为 `GATE_ENABLED`（范围 10 case / 47 断言，10/10 PASS、47/47 PASS，证据完整率 100%）；CI 第 6 道检查已改为 runner 自测 16 条 + 全量 10 case / 47 断言。本文档仅记录 v0 启用前的过渡方案，不再代表当前 CI 行为。12 条 R5 故障注入 F01–F12 已移至 `FAULT-CASES-v1.json`（`NOT_IMPLEMENTED_V1`），未计入 v0、不宣称覆盖。
+
+- 适用状态（历史）：`SPEC_FROZEN_GATE_PENDING`
+- 目标状态：`GATE_ENABLED`（v0 已于 2026-12-28 启用）
 - 原则：**冻结 ≠ 启用；编译通过 ≠ 门禁通过；过渡期不阻断合并，但不得把过渡期绿灯写成门禁通过。**
 
 ## 1. 过渡期 CI 做什么
@@ -81,6 +83,6 @@ note: 仅编译/hash/P0枚举检查，未执行断言，不代表门禁通过
 ## 6. 当前不做
 
 - 不修改生产代码、Prompt、部署脚本；
-- 2026-12-28 状态更新：已补通用证据包 runner（`tools/cx01-run.mjs`）与 1 条试点 case；其余 runner 适配器、故障注入器、浏览器测试仍未实现；CI 仅执行 runner 自测与试点 case（9 条 response 断言），不执行全量断言语义门禁，也不阻断合并；
+- **2026-12-28 状态更新**：CX01 v0 已启用（`GATE_ENABLED`），当前 CI 第 6 道检查执行 runner 自测 16 条 + `tools/cx01-run.mjs` 全量 10 case / 47 断言（10/10 PASS、47/47 PASS，证据完整率 100%）；F01–F12 故障注入（`FAULT-CASES-v1.json`，`NOT_IMPLEMENTED_V1`）、AnswerAssembler 契约、L4 浏览器测试与 TaskState 隔离快照仍未实现，留待 v1，不计入 v0；
 - 不改变 L5 真实观察门槛与 `collecting` 状态；
-- 不把过渡期 CI 绿灯写进“真实客户问题已解决”或“长期就绪”。
+- 不把 v0 的 10 条通过写成全量覆盖、真实客户问题全解决或长期就绪。

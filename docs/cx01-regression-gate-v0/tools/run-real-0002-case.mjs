@@ -104,7 +104,7 @@ const report = {
   evidence_captured_at: evidence.captured_at || null,
   evidence_origin: evidence.source || (endpoint ? 'live' : path.basename(fixturePath)),
   gate_status: registry.status,
-  note: '试点 case 可执行；CX01 v0 其他 case 仍 pending_evidence，不代表整体门禁启用',
+  note: '旧版单 case 试点 runner；CX01 v0 门禁已启用（10 case / 47 断言），当前状态见 CASE-REGISTRY-v0.json',
   total: results.length,
   pass: results.length - failed.length,
   fail: failed.length,

@@ -122,15 +122,16 @@
 
 - **表现**：案例能解析、ID 唯一、severity 对得上，就以为首批可以冻结；实际断言没做逐条编译，证据源也没有 `turn_id` 适配器，等 runner 上线才发现大面积 fail。
 - **这次的检查**：补了 `ASSERTION-COMPILE-DRYRUN-v0`，逐条输出 `target/path/op/expected/evidence_required/compile_result/evidence_source/evidence_status`；同时给 F01–F12 补齐四条 `counter_lte`，把断言从 97 条补到 136 条。
-- **结果**：136/136 编译通过、P0 六类模式违规 0；但当前证据可用 0/136，21/21 case 是 `pending_evidence`。`pending_evidence` 是阻断状态，不是 pass，也不是 skip。
-- **现在的约束**：冻结前必须做编译 dry-run；证据适配器未就绪只能标 `pending_evidence`，不能写成通过；`FaultLedger`、`ai_chat_logs.turn_id` 适配器、`TaskState` 隔离快照、`context_trace`/`metrics` 的 `turn_id` 关联逐个验收后再转 READY。
+- **结果（当时）**：136/136 编译通过、P0 六类模式违规 0；但当时证据可用 0/136，21/21 case 是 `pending_evidence`。`pending_evidence` 是阻断状态，不是 pass，也不是 skip。
+- **后来怎么收口（2026-12-28）**：没有把 `pending_evidence` 当通过，而是先把 v0 范围收敛到能真实取证的 10 条 case（P383 9 条 + P445 1 条，47 断言），补生产同 `turn_id` 证据包，当前 10/10 case、47/47 断言 PASS、证据 100%；未实现的 12 条 F01–F12 故障注入移到 `FAULT-CASES-v1.json`（`NOT_IMPLEMENTED_V1`），不计入 v0、不宣称覆盖。
+- **现在的约束**：冻结前必须做编译 dry-run；证据未就绪只能标 `pending_evidence`，不能写成通过；v0 的 47/47 只覆盖这 10 条可取证 case，不能写成全量覆盖。
 
 ### 23. 把“规格冻结”当成“门禁启用”
 
-- **表现**：136/136 编译通过后，很容易顺手写成“门禁通过”或直接把 L1–L3 接 CI 阻断所有 PR；但实际证据可用 0/136、21/21 `pending_evidence`，一接 CI 就全红，或者有人把 `pending_evidence` 当“没跑就算过”。
-- **现在的约束**：拆成 `SPEC_FROZEN_GATE_PENDING` 和 `GATE_ENABLED` 两个里程碑；当前门禁可执行性 0%，整体状态 `BLOCKED_EVIDENCE`，不是 `PASS` 也不是 `FAIL`。
-- **过渡期**：采用方案 A，只跑编译/hash/P0 枚举检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED`；证据未接入的输出 `missing_evidence_source`，不误报为 `assertion_failed`。
-- **启用顺序**：`turn_id` 贯穿 → FaultLedger 最小版 → fixture 同源验证 → P0 证据 100% → 才切 `GATE_ENABLED`。
+- **表现（当时）**：136/136 编译通过后，很容易顺手写成“门禁通过”或直接把 L1–L3 接 CI 阻断所有 PR；但当时证据可用 0/136、21/21 `pending_evidence`，一接 CI 就全红，或者有人把 `pending_evidence` 当“没跑就算过”。
+- **现在的约束**：拆成 `SPEC_FROZEN_GATE_PENDING` 和 `GATE_ENABLED` 两个里程碑，runner 只读 registry 状态不自行翻；当前 v0 已启用（10 case / 47 断言、10/10 PASS、47/47 PASS、证据 100%），范围外的 F01–F12 故障注入在 v1 未实现，不宣称覆盖。
+- **过渡期（历史）**：v0 启用前采用方案 A，只跑编译/hash/P0 枚举检查，不执行断言、不阻断合并，报告标 `GATE_NOT_ENABLED`；证据未接入的输出 `missing_evidence_source`，不误报为 `assertion_failed`。当前 CI 已改为 runner 自测 16 条 + 全量 10 case / 47 断言。
+- **启用顺序**：`turn_id` 贯穿 → FaultLedger 最小版 → fixture 同源验证 → P0 证据 100% → v0 按 10 条可取证 case 切 `GATE_ENABLED`；F01–F12 故障注入等生产补齐契约后再进 v1。
 
 ## 五、真实故障补记：出口、知识库、临时修复与判定漂移（2026-12-24）
 

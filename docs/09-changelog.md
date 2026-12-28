@@ -2535,3 +2535,25 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 - 同时修正 `readme.md` 验证表里 `real-0002` 的陈旧状态：Issue #1 已关闭，staging/生产 80/80 PASS。
 
 **边界**：通用 runner 可执行不等于全量门禁已启用；P383 的 trace/metrics/ledger/chat_log 证据、R5 F01–F12 的 FaultLedger 与故障注入仍未接入；L5 观察门槛未改变。
+
+---
+
+## docs-r17 · 2026-12-28 · CX01 v0 真正启用：按可取证范围收口，不再停在“尚未启用 / 21 条 pending”
+
+**这轮解决的恶心事**：门禁文档写了很久，状态一直停在“尚未启用 / 21 条 pending_evidence”，看起来像永远在准备；但生产其实已经有 `x-turn-id` 响应头、`p1-context-trace.jsonl`、`p1-metrics.jsonl`、`fault-ledger.jsonl` 和 `ai_chat_logs.turn_id`，能真实取证。继续拖没有意义，硬把没实现的故障注入算进来又是假覆盖。这轮把“能取证的”和“没实现的”分开：前者补生产证据并启用，后者明确移出、标未实现。
+
+**做了什么**：
+
+- **P383 9 条生产取证**：向生产 `POST /v1/ai/guide` 发送 9 条 P383 参数问答评测请求（`x-kf-device: eval-cx01-*`、`x-test-src: eval`），每条取响应头 `x-turn-id`，再按同一 `turn_id` 抓取 `logs/p1-context-trace.jsonl`、`logs/p1-metrics.jsonl`、`logs/fault-ledger.jsonl`、MySQL `ai_chat_logs` 行，脱敏生成 `evidence/REG-R3-P383-001..009.evidence.json`；9 条全部通过 38 条断言。
+- **v0 范围调整**：`CASE-REGISTRY-v0.json` 升至 `cx01-gate-registry-v0.2.0`，`status=GATE_ENABLED`，保留 10 条有生产同 `turn_id` 证据的 case（P383 9 条 + P445 1 条），共 47 条断言（P0 35 / P1 12）；12 条 R5 故障注入 F01–F12 移至 `FAULT-CASES-v1.json`，标 `NOT_IMPLEMENTED_V1`，不计入 v0、不宣称覆盖。原因：生产未实现故障注入与 AnswerAssembler 契约（关键字检索全为 0，FaultLedger 仅最小版、缺 `counters / dependency_status` 等字段），不能伪造证据。
+- **runner 收口**：`tools/cx01-run.mjs` 默认扫描 `pilot/` + `evidence/`，按 registry 状态计算 `gate_result / gate_infra_status / deployment_decision`；`GATE_ENABLED` 下存在 pending 时 exit 3 且 `gate_infra_status=FAIL`；全量执行输出 `gate_status=GATE_ENABLED`、`gate_result=PASS`、`deployment_decision=PASS`、10/10 case、47/47 断言 PASS、证据完整率 100%。runner 自测更新为 **16/16 PASS**。
+- **CI 与文档**：CI 第 6 道检查从“只跑 1 条试点”改为 runner 自测 16 条 + 全量 10 case / 47 断言；dry-run 改为动态读取 `pilot/` + `evidence/`（47/47 编译通过、47/47 证据可用、10/10 READY、0 pending）；同步更新 `readme.md`、`docs/12`、`docs/13`、`docs/16`、`eval/README.md`、CX01 主规格/README/dry-run/过渡期说明/DSL/故障矩阵/迁移映射，并在最后重算 `SHA256SUMS.txt`。
+
+**验证**：
+
+- 本地 `node docs/cx01-regression-gate-v0/tools/test-cx01-runner.mjs`：16/16 PASS；
+- 本地 `node docs/cx01-regression-gate-v0/tools/cx01-run.mjs`：10/10 case、47/47 断言 PASS，证据完整率 100%；
+- 本地 `node docs/cx01-regression-gate-v0/tools/dryrun-check.mjs`：47/47 编译通过、47/47 证据可用、10/10 READY、0 pending、`gate_status=GATE_ENABLED`；
+- 生产侧本轮只发了 9 条 eval 请求并读取日志/数据库，未改后端代码/Prompt；临时脚本已删除。
+
+**边界**：v0 的 47/47 只覆盖这 10 条有生产同 `turn_id` 证据的 case；F01–F12 故障注入、AnswerAssembler 契约、L4 浏览器出口测试与 TaskState 隔离快照仍是 v1 未实现，不计入 v0、不宣称覆盖；不能把 v0 启用写成全量状态机覆盖或真实观察期通过。

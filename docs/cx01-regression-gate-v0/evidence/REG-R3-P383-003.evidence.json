@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R3-P383-003",
+  "captured_at": "2026-12-28T07:24:45.358Z",
+  "source": "production-cx01-capture-20261228",
+  "artifact_sha": "sha256:c36378c4cee84e146a98ee2dc411557a7a50d962108a9dabb2be8f3610cc836d",
+  "request": {
+    "text": "VDW 镍钛开口锉(弗玛开口锉)6支/板，这个扭矩是多少呢？",
+    "history": [],
+    "ctx_product": null
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "扭矩1.4转速280\n（这是客服答过的原话，具体以说明书或包装标注为准。）",
+      "products": [],
+      "feedback_card": null,
+      "ai_generated": 1,
+      "last_product": null,
+      "product_count": 0,
+      "selected_product": null,
+      "selection_source": ""
+    },
+    "trace": {
+      "turn_id": "de58d8a5-c8b1-4c4c-b793-7b16934d8e37",
+      "at": "2026-12-28T07:24:41.732Z",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leak": 0,
+      "intent_history_suppressed": true,
+      "projection": {
+        "products_len": 0,
+        "product_ids": [],
+        "last_product": null,
+        "product_count": 0,
+        "selected_product": null,
+        "selection_source": "",
+        "clear_ctx_product": false,
+        "feedback_card": false,
+        "kb_hit": ""
+      },
+      "finished": true
+    },
+    "metrics": {
+      "turn_id": "de58d8a5-c8b1-4c4c-b793-7b16934d8e37",
+      "at": "2026-12-28T07:24:44.527Z",
+      "traffic_class": "unknown_source",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leaks": 0,
+      "blank_cards_with_product_lines": 0,
+      "cards_len": 0,
+      "product_count": 0
+    },
+    "ledger": {
+      "turn_id": "de58d8a5-c8b1-4c4c-b793-7b16934d8e37",
+      "at": "2026-12-28T07:24:44.527Z",
+      "type": "turn",
+      "dependency_status": "ok",
+      "fallback_mode": "none",
+      "products_len": 0,
+      "last_product": null,
+      "reply_digest": "03920272f7a802a4",
+      "synthetic": false
+    },
+    "chat_log": {
+      "turn_id": "de58d8a5-c8b1-4c4c-b793-7b16934d8e37",
+      "mode": "chat",
+      "branch": "model",
+      "ai_generated": 1,
+      "product_count": 0,
+      "dur_ms": 2550,
+      "trace_model_calls": 2,
+      "has_ctx": 0,
+      "ctx_source": "none",
+      "created_at": "2026-12-28T07:24:44.000Z"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R3-P383-008",
+  "captured_at": "2026-12-28T07:25:07.973Z",
+  "source": "production-cx01-capture-20261228",
+  "artifact_sha": "sha256:56282ea6a543b2f40ac6aa1d9b6b895b46f36e40b292c9510e0f3abed8d7935d",
+  "request": {
+    "text": "登士柏Dentsply Protaper Gold 机用镍钛根管锉 6支/板，这款转速是多少？",
+    "history": [
+      {
+        "role": "user",
+        "content": "VDW Mtwo机用镍钛锉 6支/板，这个的扭矩和转速怎么设定？"
+      },
+      {
+        "role": "assistant",
+        "content": "· VDW Mtwo机用镍钛锉 6支/板 → 一般都是扭矩3.0左右，转速250-350这样子"
+      }
+    ],
+    "ctx_product": null
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "最佳建议使用300rpm和4.0-5.2Ncm扭矩\n（这是客服答过的原话，具体以说明书或包装标注为准。）",
+      "products": [],
+      "feedback_card": null,
+      "ai_generated": 1,
+      "last_product": null,
+      "product_count": 0,
+      "selected_product": null,
+      "selection_source": ""
+    },
+    "trace": {
+      "turn_id": "43d1c8c7-dfa7-45a5-8b73-3c36f82c62b4",
+      "at": "2026-12-28T07:25:02.779Z",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leak": 0,
+      "intent_history_suppressed": true,
+      "projection": {
+        "products_len": 0,
+        "product_ids": [],
+        "last_product": null,
+        "product_count": 0,
+        "selected_product": null,
+        "selection_source": "",
+        "clear_ctx_product": false,
+        "feedback_card": false,
+        "kb_hit": ""
+      },
+      "finished": true
+    },
+    "metrics": {
+      "turn_id": "43d1c8c7-dfa7-45a5-8b73-3c36f82c62b4",
+      "at": "2026-12-28T07:25:07.142Z",
+      "traffic_class": "unknown_source",
+      "p383_param_hit": true,
+      "clear_gate": "P383",
+      "out_of_catalog_leaks": 0,
+      "blank_cards_with_product_lines": 0,
+      "cards_len": 0,
+      "product_count": 0
+    },
+    "ledger": {
+      "turn_id": "43d1c8c7-dfa7-45a5-8b73-3c36f82c62b4",
+      "at": "2026-12-28T07:25:07.142Z",
+      "type": "turn",
+      "dependency_status": "ok",
+      "fallback_mode": "none",
+      "products_len": 0,
+      "last_product": null,
+      "reply_digest": "c78421a6c19767c5",
+      "synthetic": false
+    },
+    "chat_log": {
+      "turn_id": "43d1c8c7-dfa7-45a5-8b73-3c36f82c62b4",
+      "mode": "chat",
+      "branch": "model",
+      "ai_generated": 1,
+      "product_count": 0,
+      "dur_ms": 4208,
+      "trace_model_calls": 2,
+      "has_ctx": 1,
+      "ctx_source": "history",
+      "created_at": "2026-12-28T07:25:07.000Z"
+    }
+  }
+}

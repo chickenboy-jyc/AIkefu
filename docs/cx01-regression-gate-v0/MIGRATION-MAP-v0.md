@@ -1,7 +1,7 @@
 # CX01 现有回归迁移映射 v0
 
-- `registry_version`: `cx01-gate-registry-v0.1.0`
-- 状态：SPEC_FROZEN_GATE_PENDING
+- `registry_version`: `cx01-gate-registry-v0.2.0`
+- 状态：`GATE_ENABLED`（v0 范围 10 case / 47 断言已启用；F01–F12 故障注入移至 `FAULT-CASES-v1.json`，`NOT_IMPLEMENTED_V1`，未计入 v0）
 - 目的：把现有零散测试映射到 `R1–R4 / L2` 与 `R6 / L4`，避免重复计数、避免旧测试与新门禁两套口径。
 
 ## 1. 迁移总规则

@@ -42,11 +42,25 @@ const evidenceReadyNow = {
   chat_log: false,
   task_state: false
 };
-// 试点 case：仅 REG-R4-P445-001（real-0002）有可执行 pilot runner，采集最终 HTTP 响应作为 response 证据。
-// 其他 case / target 仍按 pending_evidence 处理，不改变整体门禁未启用的状态。
-const caseEvidenceReady = {
-  'REG-R4-P445-001': { response: true }
-};
+// 证据可用性按实际存在的证据包计算：pilot/ 与 evidence/ 下带 case_id + evidence 的 JSON。
+// 只代表“该 case 的证据包已采集可用”，不代表断言已执行；断言执行由 tools/cx01-run.mjs 负责。
+const caseEvidenceReady = {};
+for (const rel of ['pilot', 'evidence']) {
+  const d = path.join(root, rel);
+  if (!fs.existsSync(d)) continue;
+  for (const name of fs.readdirSync(d)) {
+    if (!name.endsWith('.evidence.json')) continue;
+    try {
+      const raw = JSON.parse(fs.readFileSync(path.join(d, name), 'utf8'));
+      if (!raw || !raw.case_id || !raw.evidence) continue;
+      caseEvidenceReady[raw.case_id] = caseEvidenceReady[raw.case_id] || {};
+      for (const [target, val] of Object.entries(raw.evidence)) {
+        const nonEmpty = Array.isArray(val) ? true : (val !== null && typeof val === 'object' ? Object.keys(val).length > 0 : val !== undefined && val !== null);
+        if (nonEmpty) caseEvidenceReady[raw.case_id][target] = true;
+      }
+    } catch (e) {}
+  }
+}
 function isEvidenceReady(caseId, target) {
   if (evidenceReadyNow[target] === true) return true;
   const m = caseEvidenceReady[caseId];
@@ -159,8 +173,8 @@ const casePreflight = registry.cases.map(c => {
 const casesReady = casePreflight.filter(c => c.preflight_status === 'READY').length;
 const evidenceAvailable = rows.filter(r => r.evidence_available_now === true).length;
 const executableAssertions = rows.filter(r => r.compile_result === 'PASS' && r.evidence_available_now === true).length;
-const gateStatus = casesReady === registry.cases.length ? 'GATE_ENABLED_CANDIDATE' : 'SPEC_FROZEN_GATE_PENDING';
-const gateMode = gateStatus === 'GATE_ENABLED_CANDIDATE' ? 'GATE_ENABLED' : 'GATE_NOT_ENABLED';
+const gateStatus = registry.status === 'GATE_ENABLED' ? 'GATE_ENABLED' : (casesReady === registry.cases.length ? 'GATE_ENABLED_CANDIDATE' : 'SPEC_FROZEN_GATE_PENDING');
+const gateMode = (gateStatus === 'GATE_ENABLED' || gateStatus === 'GATE_ENABLED_CANDIDATE') ? 'GATE_ENABLED' : 'GATE_NOT_ENABLED';
 const duplicateRiskDomainCases = [];
 const domainsByCase = new Map();
 for (const c of registry.cases) {
@@ -200,13 +214,13 @@ const report = {
     global_errors: errorsGlobal
   },
   evidence_source_status: {
-    response: { source: 'final_http_response', status: 'partial_pilot_ready', available_now: false, note: '试点 case REG-R4-P445-001 已由 pilot runner 捕获最终响应并通过 9/9 断言；其余 case 仍待 runner 接入' },
-    dom: { source: 'browser_dom', status: evidenceStatus.dom, available_now: false, note: 'v0 registry 无 L4 断言' },
-    ledger: { source: 'FaultLedger', status: evidenceStatus.ledger, available_now: false, note: 'FaultLedger 尚未实现，需先落适配器' },
-    trace: { source: 'context_trace', status: evidenceStatus.trace, available_now: false, note: '需 runner 采集并带 turn_id' },
-    metrics: { source: 'p1_metrics', status: evidenceStatus.metrics, available_now: false, note: '需 runner 采集并带 turn_id' },
-    chat_log: { source: 'ai_chat_logs', status: evidenceStatus.chat_log, available_now: false, note: '当前日志写入点未见 turn_id 字段，需适配器补齐' },
-    task_state: { source: 'TaskState_snapshot', status: evidenceStatus.task_state, available_now: false, note: '需 runner 在隔离快照目录采集' }
+    response: { source: 'final_http_response', status: 'captured_in_v0_evidence', available_now: true, note: '10 条 v0 case 均已采集生产最终响应；断言执行见 cx01-run.mjs' },
+    dom: { source: 'browser_dom', status: 'not_applicable_v0', available_now: false, note: 'v0 无 L4 断言' },
+    ledger: { source: 'FaultLedger', status: 'captured_in_v0_evidence', available_now: true, note: 'v0 10 条 case 已采集 logs/fault-ledger.jsonl（最小版），同 turn_id 校验通过' },
+    trace: { source: 'context_trace', status: 'captured_in_v0_evidence', available_now: true, note: 'v0 10 条 case 已采集 logs/p1-context-trace.jsonl，同 turn_id' },
+    metrics: { source: 'p1_metrics', status: 'captured_in_v0_evidence', available_now: true, note: 'v0 10 条 case 已采集 logs/p1-metrics.jsonl，同 turn_id' },
+    chat_log: { source: 'ai_chat_logs', status: 'captured_in_v0_evidence', available_now: true, note: 'v0 10 条 case 已按 ai_chat_logs.turn_id 采集' },
+    task_state: { source: 'TaskState_snapshot', status: 'not_required_v0', available_now: false, note: 'v0 10 条 case 不要求 task_state；F01–F12 已移至 FAULT-CASES-v1.json，未计入 v0' }
   },
   p0_pattern_checks: {
     hard_rule: '匹配六类 P0 模式的断言必须 severity=P0；P0 不允许任何豁免；P0 pattern 下的 P1 豁免编译失败',

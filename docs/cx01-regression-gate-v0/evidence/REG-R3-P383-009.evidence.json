@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "case_id": "REG-R3-P383-009",
+  "captured_at": "2026-12-28T07:25:12.523Z",
+  "source": "production-cx01-capture-20261228",
+  "artifact_sha": "sha256:97ecd526bc34148aca0dcf485cee563828baf85012f980b2c4b1e602eb7d593a",
+  "request": {
+    "text": "锋度v blue 的扭力调不到1：1，这是什么原因？",
+    "history": [],
+    "ctx_product": null
+  },
+  "evidence": {
+    "response": {
+      "mode": "chat",
+      "reply": "转速和扭力要调到对应的参数。",
+      "products": [],
+      "feedback_card": null,
+      "ai_generated": 1,
+      "last_product": null,
+      "product_count": 0,
+      "selected_product": null,
+      "selection_source": ""
+    },
+    "trace": {
+      "turn_id": "995a4b3d-383e-4b78-bbf0-e1c7720533f9",
+      "at": "2026-12-28T07:25:07.977Z",
+      "p383_param_hit": false,
+      "clear_gate": "",
+      "out_of_catalog_leak": 0,
+      "intent_history_suppressed": false,
+      "projection": {
+        "products_len": 0,
+        "product_ids": [],
+        "last_product": null,
+        "product_count": 0,
+        "selected_product": null,
+        "selection_source": "",
+        "clear_ctx_product": false,
+        "feedback_card": false,
+        "kb_hit": ""
+      },
+      "finished": true
+    },
+    "metrics": {
+      "turn_id": "995a4b3d-383e-4b78-bbf0-e1c7720533f9",
+      "at": "2026-12-28T07:25:11.690Z",
+      "traffic_class": "unknown_source",
+      "p383_param_hit": false,
+      "clear_gate": "",
+      "out_of_catalog_leaks": 0,
+      "blank_cards_with_product_lines": 0,
+      "cards_len": 0,
+      "product_count": 0
+    },
+    "ledger": {
+      "turn_id": "995a4b3d-383e-4b78-bbf0-e1c7720533f9",
+      "at": "2026-12-28T07:25:11.690Z",
+      "type": "turn",
+      "dependency_status": "ok",
+      "fallback_mode": "none",
+      "products_len": 0,
+      "last_product": null,
+      "reply_digest": "b8bc27c157962ae9",
+      "synthetic": false
+    },
+    "chat_log": {
+      "turn_id": "995a4b3d-383e-4b78-bbf0-e1c7720533f9",
+      "mode": "chat",
+      "branch": "model",
+      "ai_generated": 1,
+      "product_count": 0,
+      "dur_ms": 3659,
+      "trace_model_calls": 2,
+      "has_ctx": 0,
+      "ctx_source": "none",
+      "created_at": "2026-12-28T07:25:11.000Z"
+    }
+  }
+}

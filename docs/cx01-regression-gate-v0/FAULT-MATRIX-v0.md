@@ -1,7 +1,7 @@
 # CX01 故障注入矩阵 v0
 
 - `fault_policy_version`: `0.1.0`
-- `status`: SPEC_FROZEN_GATE_PENDING
+- `status`: `NOT_IMPLEMENTED_V1`（设计矩阵保留；对应 12 条 R5 故障注入 case F01–F12 已移至 `FAULT-CASES-v1.json`，不计入已启用的 v0 门禁、不宣称覆盖；生产尚未实现故障注入与 AnswerAssembler 契约）
 - 适用层：`R5` / `L3` 为主；`F07` 恢复续办、`F11` 旧状态污染、`F12` 最终出口覆盖关联 R2/R3/R6。
 - 注入方式：仅在测试环境依赖适配层注入，不修改生产配置/数据库；所有请求标记 `traffic_class=fault_injection`，不进入真实观察样本。
 

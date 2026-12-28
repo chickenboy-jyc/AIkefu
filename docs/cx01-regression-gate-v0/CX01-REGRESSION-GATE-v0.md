@@ -8,11 +8,11 @@
 | `spec_version` | `0.1.0` |
 | `dsl_version` | `0.1.0` |
 | `case_schema_version` | `0.1.0` |
-| `registry_version` | `cx01-gate-registry-v0.1.0` |
+| `registry_version` | `cx01-gate-registry-v0.2.0` |
 | `fault_policy_version` | `0.1.0` |
-| 状态 | `SPEC_FROZEN_GATE_PENDING`（规格已冻结；门禁未启用；当前 22 case / 145 断言，证据可用 9/145，仅试点 `REG-R4-P445-001` 可执行，21/22 case 为 `pending_evidence`） |
+| 状态 | `GATE_ENABLED`（v0 范围：10 case / 47 断言，10/10 case、47/47 断言通过，证据完整率 100%；12 条 R5 故障注入 F01–F12 移至 `FAULT-CASES-v1.json` 并标 `NOT_IMPLEMENTED_V1`，不计入 v0、不宣称覆盖） |
 | 适用系统 | 苗苗商城 AI 客服 / CX01 架构整改 |
-| 本轮范围 | 冻结规格、断言 DSL、首批 case registry、故障矩阵、豁免模板、报告模板、迁移映射表、编译 dry-run 与过渡期 CI 方案；不修改生产代码或 Prompt。2026-12-28 增补：真实故障试点 `REG-R4-P445-001`、通用证据包 runner（`tools/cx01-run.mjs`）与 runner 自测；其余 21 case 的适配器、故障注入器与浏览器自动化仍未实现 |
+| 本轮范围 | 冻结规格、断言 DSL、v0 case registry、故障矩阵、豁免模板、报告模板、迁移映射表、编译 dry-run 与过渡期 CI 方案；不修改生产代码或 Prompt。2026-12-28 增补：真实故障 `REG-R4-P445-001`、9 条 P383 生产取证 case、通用证据包 runner（`tools/cx01-run.mjs`）与 runner 自测 16 条，v0 门禁按 10 条可取证 case 启用；F01–F12 故障注入、故障注入器、AnswerAssembler 契约与浏览器自动化仍留 v1 未实现 |
 
 规范性用语：文中“必须”“禁止”为阻断性要求；“建议”为可审批调整项。任何对本文档、DSL、case registry、故障矩阵的修改必须走 PR，并更新版本与 hash。
 
@@ -37,7 +37,7 @@
 ### 1.2 非目标（本轮）
 
 - 不重写全部 Provider；
-- 初版不实现 runner、故障注入器或浏览器自动化；2026-12-28 已补通用 runner 与 1 条试点 case，其余证据适配器、故障注入器、浏览器自动化仍未实现；
+- 初版不实现 runner、故障注入器或浏览器自动化；2026-12-28 已补通用 runner、10 条 v0 case 与生产证据，F01–F12 故障注入器、故障注入器依赖的 AnswerAssembler 契约、浏览器自动化仍未实现（v1）；
 - 不修改生产代码、Prompt、部署脚本；
 - 不把 L5 真实影子验证替换为合成回归；
 - 不因为门禁建设宣布观察期已就绪或 incident 已关闭。
@@ -50,9 +50,9 @@
 |---|---|---|
 | `SPEC_FROZEN` | 规格文件、断言、编译 dry-run、P0 六类枚举、变体策略、调用预算、环境隔离定稿；后续变更走 PR 与版本号 | 允许合并规格 PR |
 | `SPEC_FROZEN_GATE_PENDING` | 规格已冻结但门禁未启用；证据适配器未接通，存在 `pending_evidence` | 过渡期 CI 只做编译/registry hash/P0 枚举完整性检查，**不阻断合并**，报告标 `GATE_NOT_ENABLED` |
-| `GATE_ENABLED` | 证据适配器接通，P0 断言证据可得率 100%、fixture 同源验证通过、FaultLedger 可产出 `turn_id` 关联 | 接全量门禁；失败按严重级阻断 |
+| `GATE_ENABLED` | v0 范围内证据适配器接通，P0 断言证据可得率 100%、fixture 同源验证通过、FaultLedger 可产出 `turn_id` 关联 | 接全量门禁；失败按严重级阻断；v0 范围 10 case / 47 断言 |
 
-当前状态：`SPEC_FROZEN_GATE_PENDING`。**145/145 编译通过仅证明可编译；证据可用 9/145（仅 `REG-R4-P445-001` 试点）、1/22 case READY、21/22 `pending_evidence`，整体可执行性 6.21%，门禁仍未启用。** 不得写成“门禁通过”“基本通过”或“真实观察通过”。
+当前状态：`GATE_ENABLED`（v0 范围）。**v0 dry-run 47/47 编译通过、证据可用 47/47、10/10 case READY、0 `pending_evidence`；`tools/cx01-run.mjs` 全量执行 10/10 case、47/47 断言 PASS，证据完整率 100%。** 范围只覆盖 10 条有生产同 `turn_id` 证据的 case（`REG-R3-P383-001..009` + `REG-R4-P445-001`）；12 条 R5 故障注入 F01–F12 移至 `FAULT-CASES-v1.json`（`NOT_IMPLEMENTED_V1`），不计入 v0、不宣称覆盖。不得把 v0 通过写成“全量状态机门禁通过”“故障注入已覆盖”或“真实观察通过”。
 
 ---
 
@@ -287,31 +287,27 @@ actual_customer_response
 
 ### 8.3 `pending_evidence` 语义与当前 dry-run 状态
 
-当前状态为 `SPEC_FROZEN_GATE_PENDING`，v0 只有 registry 与 dry-run，尚未实现 runner/证据适配器，因此：
+v0 启用前状态曾为 `SPEC_FROZEN_GATE_PENDING`，只有 registry 与 dry-run、没有 runner/证据适配器；当前 v0 已启用，语义与状态如下：
 
-- `pending_evidence` 是阻断状态，不是 pass，也不是 skip；报告固定输出 `pending_evidence_cases` 与 `evidence_source_status`；
-- 21/22 `pending_evidence` 时，门禁整体状态为 **`BLOCKED_EVIDENCE`**，不是 `FAIL`，也不是 `PASS`；`blocking_reason=adapter_missing` 或 `evidence_missing`；唯一试点 case 通过只代表该 case 可执行，不改变整体阻断；
-- `ASSERTION-COMPILE-DRYRUN-v0.json` 显示：145 条断言编译通过 145、失败 0；当前证据可用 9 条（仅试点 `REG-R4-P445-001`），1/22 case READY、21/22 为 `pending_evidence`，**当前整体可执行性 6.21%**；
-- evidence_required=true 但证据源未接入时，runner 必须 fail-closed 并输出 `missing_evidence_source`，不输出 `assertion_failed`，避免把适配器问题误归因为业务回归；
-- 证据源现状：`response` / `trace` / `metrics` 需 runner 在请求时捕获并带 `turn_id`；`FaultLedger` 尚未实现；`ai_chat_logs` 当前写入点未见 `turn_id` 字段，需适配器；`TaskState` 需隔离快照；`dom` 在 v0 无 L4 断言；
-- 适配器未就绪时 case 只能标 `pending_evidence` 并在部署前阻断，不能写成“通过”或“跳过”；适配器就绪并经 fixture 验证后，才能转为 READY 参与真实门禁结论。
+- `pending_evidence` 仍是阻断状态，不是 pass，也不是 skip；报告固定输出 `pending_evidence_cases` 与 `evidence_source_status`；
+- 只要存在 `pending_evidence`，门禁整体状态为 **`BLOCKED_EVIDENCE`**，不是 `FAIL` 也不是 `PASS`；`GATE_ENABLED` 下出现 pending 时 runner exit 3 且 `gate_infra_status=FAIL`，防止悄悄漏证据；
+- `ASSERTION-COMPILE-DRYRUN-v0.json` 当前显示：47 条断言编译通过 47、失败 0；证据可用 47/47；10/10 case READY、0/10 `pending_evidence`，可执行性 100%；
+- evidence_required=true 但证据源未接入时，runner 仍必须 fail-closed 并输出 `missing_evidence_source`，不输出 `assertion_failed`，避免把适配器问题误归因为业务回归；
+- v0 证据源：10 条 case 均已采集生产同 `turn_id` 的 `response` / `trace` / `metrics` / `ledger`（最小版 FaultLedger）/ `ai_chat_logs` 证据包；`dom` 在 v0 无 L4 断言；`TaskState` 隔离快照不在 v0 范围，F01–F12 在 v1 未实现。
 
-## 8.4 启用前顺序与验收
+## 8.4 v0 启用结果与 v1 剩余
 
-按依赖顺序推进，不并行：
+v0 启用按以下顺序完成：
 
-1. **先补 `turn_id` 贯穿**：`ai_chat_logs`、`context_trace`、`p1-metrics`、`FaultLedger` 四个出口同一轮使用同一 `turn_id`；适配器写失败时门禁 `gate_infra_status=FAIL`，生产写 critical 进 FaultLedger 并告警、不阻断客户响应；先实现最小贯穿并输出证据源状态。
-2. **再实现 FaultLedger 最小版**：只记 `turn_id / dependency_status / fallback_mode / AnswerResult 摘要 / actual_customer_response 摘要`；先让 R5 F01–F12 有证据源，不做全量字段。
-3. **再做 fixture 同源验证**：用现有合成请求跑一轮，检查四个出口 `turn_id` 一致、runner 可取到证据；输出 `evidence_source_status`，统计可得率变化。
-4. **切换条件**：P0 断言证据可得率 100%；F01–F12 均有 FaultLedger 证据；fixture 同源通过；之后才把状态从 `SPEC_FROZEN_GATE_PENDING` 切到 `GATE_ENABLED`。P1 可分批提升，但不得用 P1 豁免替代 P0 证据。
+1. **`turn_id` 贯穿**：生产已通过响应头 `x-turn-id` 与 `logs/p1-context-trace.jsonl`、`logs/p1-metrics.jsonl`、`logs/fault-ledger.jsonl`、`ai_chat_logs.turn_id` 同轮对齐；9 条 P383 取证请求已验证五个证据源同 `turn_id`。
+2. **FaultLedger 最小版**：生产已有 `turn_id / dependency_status / fallback_mode / products_len / last_product / reply_digest / synthetic`；v0 10 条 case 用它做同源校验，完整 `counters` / `AnswerAssembler` 契约仍属 v1。
+3. **fixture 同源验证**：`pilot/REG-R4-P445-001.evidence.json` 与 `evidence/REG-R3-P383-001..009.evidence.json` 已入库，`tools/cx01-run.mjs` 全量 10/10 PASS、47/47 PASS，证据完整率 100%。
+4. **v0 范围决定**：原始 22 case / 145 断言中，12 条 R5 故障注入（F01–F12）依赖生产尚未实现的故障注入与 AnswerAssembler 契约，不能真实取证、不能伪造；已移至 `FAULT-CASES-v1.json` 并标 `NOT_IMPLEMENTED_V1`，不计入 v0、不宣称覆盖。v0 只启用 10 条可取证 case。
+5. **v1 剩余**：在生产补故障注入与 AnswerAssembler 契约后，把 F01–F12 以真实 FaultLedger 证据重新纳入；另补 L4 浏览器出口测试与 TaskState 隔离快照。不得用 P1 豁免替代 P0 证据，也不得用合成结果冒充真实取证。
 
-### 8.5 过渡期 CI 行为
+### 8.5 启用后的 CI 行为（历史过渡期方案不再适用）
 
-GATE 未启用前，CI 不允许直接用 21/22 `pending_evidence` 阻断所有 PR，也不允许把 `pending_evidence` 当 pass/skip。采用方案 A（推荐，见 `TRANSITION-CI-PLAN-v0.md`）：
-
-- 过渡期 CI 只跑“断言编译检查 + registry hash 校验 + P0 六类枚举完整性检查”；
-- 不执行断言；报告 `gate_status=SPEC_FROZEN_GATE_PENDING`、`gate_mode=GATE_NOT_ENABLED`、`deployment_decision=NOT_APPLIED`（不阻断合并）；
-- 切到 `GATE_ENABLED` 后，CI 才执行 L1–L3 并按严重级阻断。
+`GATE_ENABLED` 后，CI 第 6 道检查执行 `tools/test-cx01-runner.mjs`（16 条自测）+ `tools/cx01-run.mjs` 全量 10 case / 47 断言；缺证据仍 fail-closed，失败按严重级阻断。原 `TRANSITION-CI-PLAN-v0.md` 的方案 A 仅适用于 v0 启用前的过渡阶段，现已不再适用，保留作历史记录。
 
 ---
 
@@ -371,7 +367,7 @@ runner 启动时校验 registry hash，并写入报告；运行中任何不一�
 | 预发/灰度 | L4 浏览器端到端 / R6 出口一致性 | 失败阻断发布；不允许 P1 豁免 |
 | 上线后 | L5 真实影子观察，独立审批 | 沿用现有观察门槛；不阻断发布但阻断关闭/扩量 |
 
-**当前过渡期例外**：状态为 `SPEC_FROZEN_GATE_PENDING` 时，CI 采用 `TRANSITION-CI-PLAN-v0.md` 的方案 A，只做编译/hash/P0 枚举完整性检查，不执行断言、不阻断合并；不得把过渡期绿灯写成门禁通过。切换到 `GATE_ENABLED` 后才按上表执行。
+**当前状态说明**：v0 已为 `GATE_ENABLED`（10 case / 47 断言），CI 第 6 道检查执行 runner 自测 16 条 + 全量 10 case / 47 断言；L3 故障注入（F01–F12）、L4 浏览器出口测试仍在 v1 未实现，不能宣称已按上表全层阻断。`TRANSITION-CI-PLAN-v0.md` 的方案 A 是 v0 启用前的过渡方案，保留为历史记录。
 
 L5 门槛保持现行四道门不变：
 
@@ -449,13 +445,16 @@ artifact_sha
 1. `CX01-REGRESSION-GATE-v0.md`（本文件）
 2. `ASSERTION-DSL-v0.md`
 3. `FAULT-MATRIX-v0.md`
-4. `CASE-REGISTRY-v0.json`（22 case / 145 断言：原 21 条基础种子 + 1 条试点 `REG-R4-P445-001`，不含变体）
-5. `WAIVER-TEMPLATE-v0.md`
-6. `REPORT-TEMPLATE-v0.md`
-7. `MIGRATION-MAP-v0.md`
-8. `ASSERTION-COMPILE-DRYRUN-v0.md` / `ASSERTION-COMPILE-DRYRUN-v0.json`（逐条编译与证据来源 dry-run）
-9. `TRANSITION-CI-PLAN-v0.md`（过渡期方案 A：不阻断合并，标 `GATE_NOT_ENABLED`）
-10. `tools/dryrun-check.mjs`（dry-run 校验脚本）
-11. `SHA256SUMS.txt`
+4. `CASE-REGISTRY-v0.json`（v0 范围 10 case / 47 断言：`REG-R3-P383-001..009` + `REG-R4-P445-001`，不含变体）
+5. `FAULT-CASES-v1.json`（从 v0 移出的 12 条 R5 故障注入 F01–F12，`NOT_IMPLEMENTED_V1`，不计入 v0）
+6. `evidence/REG-R3-P383-001..009.evidence.json` 与 `pilot/REG-R4-P445-001.evidence.json`（v0 生产同 `turn_id` 证据包）
+7. `WAIVER-TEMPLATE-v0.md`
+8. `REPORT-TEMPLATE-v0.md`
+9. `MIGRATION-MAP-v0.md`
+10. `ASSERTION-COMPILE-DRYRUN-v0.md` / `ASSERTION-COMPILE-DRYRUN-v0.json`（逐条编译与证据来源 dry-run，当前 47/47 编译通过、47/47 证据可用、10/10 READY）
+11. `TRANSITION-CI-PLAN-v0.md`（历史文档：v0 启用前过渡方案 A，不阻断合并，标 `GATE_NOT_ENABLED`）
+12. `tools/dryrun-check.mjs`（dry-run 校验脚本）
+13. `tools/cx01-run.mjs`、`tools/test-cx01-runner.mjs`（v0 runner 与 16 条自测）
+14. `SHA256SUMS.txt`
 
-规格已冻结为 `SPEC_FROZEN_GATE_PENDING`；启用前按 8.4 顺序补证据；启用后接最小 CI 和部署前门禁。2026-12-28 已补通用 runner 与 1 条试点 case，其余适配器和故障注入仍未实现；不改生产代码或 Prompt。
+v0 已按 10 条可取证 case 启用为 `GATE_ENABLED`，10/10 case、47/47 断言通过、证据完整率 100%；F01–F12 故障注入、AnswerAssembler 契约、L4 浏览器测试与 TaskState 隔离快照留待 v1，未计入 v0、不宣称覆盖。不改生产代码或 Prompt。
