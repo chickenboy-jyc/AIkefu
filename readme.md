@@ -5,6 +5,10 @@
 > 不是“让模型答得更好”的调参集，而是一套把知识、规则、模型、出口处理和人工兜底拼起来，并用真实故障与回归证据验收的工程记录。
 
 > **使用现状：生产环境在跑。** 每天 **22:30 – 次日 07:59** 的无人工时段，[mmm920.com](https://mmm920.com) 梅苗苗官网客服由它在线值守——这个时段打开官网客服，对面就是它。线上实例 [mmmclaw.com/kf](https://mmmclaw.com/kf) 与本文评测、案例为同一后端。
+>
+> ![mmm920.com 官网客服（生产环境）](docs/evidence/2026-12-29-mmm920-kf-production.png)
+>
+> 上图：产品经理发来的现场截图（2026-12-29，夜间上线时）。
 
 **在线体验：** [mmmclaw.com/kf](https://mmmclaw.com/kf)（与生产同一后端实例、同一份知识库；有频率限制，每次调用有成本，请不要压测）  
 **交互案例台：** [chickenboy-jyc.github.io/AIkefu](https://chickenboy-jyc.github.io/AIkefu/)（12 条生产回放 + 4 个三版本排查案例）  
