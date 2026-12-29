@@ -8,6 +8,12 @@
 **交互案例台：** [chickenboy-jyc.github.io/AIkefu](https://chickenboy-jyc.github.io/AIkefu/)（12 条生产回放 + 4 个三版本排查案例）  
 **源码仓库：** [github.com/chickenboy-jyc/AIkefu](https://github.com/chickenboy-jyc/AIkefu)
 
+**演示（2026-12-29 实录，在线版同后端）**：先问「3M Z350 树脂有货吗」——不猜库存，先反问是哪一款；补上型号与色号「3M Z350 XT 树脂 A2 有货吗」——命中商品卡。
+
+![AIkefu 演示：先反问哪一款，再命中商品卡](docs/demo/kf-demo.gif)
+
+[▶ 看 MP4（1280×800）](docs/demo/kf-demo.mp4)
+
 ## 定位：AIkefu 是什么、不是什么、跟常见客服产品的区别
 
 一句话：**AIkefu 是牙科耗材 B2B 客服场景的“边界层”——模型只负责候选生成，最终展示文本由确定性路由、实体绑定和出口门禁裁决；目标是让不能答的被接住、答错的能定位、同样的错不再复发。**
