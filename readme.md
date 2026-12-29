@@ -8,7 +8,7 @@
 **交互案例台：** [chickenboy-jyc.github.io/AIkefu](https://chickenboy-jyc.github.io/AIkefu/)（12 条生产回放 + 4 个三版本排查案例）  
 **源码仓库：** [github.com/chickenboy-jyc/AIkefu](https://github.com/chickenboy-jyc/AIkefu)
 
-**演示（2026-12-29 实录，在线版同后端）**：先问「3M Z350 树脂有货吗」——不猜库存，先反问是哪一款；补上型号与色号「3M Z350 XT 树脂 A2 有货吗」——命中商品卡。
+**演示（2026-12-29 实录，在线版同后端，11 秒，两次等待已做 14 倍速压缩）**：先问「3M Z350 树脂有货吗」——不猜库存，先反问是哪一款；补上型号与色号「3M Z350 XT 树脂 A2 有货吗」——命中商品卡（¥223.00）。
 
 ![AIkefu 演示：先反问哪一款，再命中商品卡](docs/demo/kf-demo.gif)
 
