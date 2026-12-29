@@ -8,9 +8,9 @@
 **交互案例台：** [chickenboy-jyc.github.io/AIkefu](https://chickenboy-jyc.github.io/AIkefu/)（12 条生产回放 + 4 个三版本排查案例）  
 **源码仓库：** [github.com/chickenboy-jyc/AIkefu](https://github.com/chickenboy-jyc/AIkefu)
 
-**演示（2026-12-29 实录，在线版同后端，11 秒，两次等待已做 14 倍速压缩）**：先问「3M Z350 树脂有货吗」——不猜库存，先反问是哪一款；补上型号与色号「3M Z350 XT 树脂 A2 有货吗」——命中商品卡（¥223.00）。
+**演示（2026-12-29 实录，在线版同后端，13.5 秒）**：先问「3M 唯美树脂 A2 有货吗」——不编，直接报目录实况：**没有 A2 这个色号，在售只有 A1（¥75.00）**，还顺手点破「唯美齿/WHIPMIX 是另一个品牌」；顺着它给的线索问「唯美树脂 A1 有货吗」——命中商品卡（3M valux plus 唯美光固化复合树脂 4g/支 5540 a1，¥75.00）。
 
-![AIkefu 演示：先反问哪一款，再命中商品卡](docs/demo/kf-demo.gif)
+![AIkefu 演示：不存在的色号直接说没有，按线索命中商品卡](docs/demo/kf-demo.gif)
 
 [▶ 看 MP4（1280×800）](docs/demo/kf-demo.mp4)
 
