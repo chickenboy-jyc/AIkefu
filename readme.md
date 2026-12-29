@@ -4,6 +4,8 @@
 >
 > 不是“让模型答得更好”的调参集，而是一套把知识、规则、模型、出口处理和人工兜底拼起来，并用真实故障与回归证据验收的工程记录。
 
+> **使用现状**：另一个运营部门已接入使用（起始时间【待填】）；本部门未接入。线上实例与本文评测、案例为同一后端。
+
 **在线体验：** [mmmclaw.com/kf](https://mmmclaw.com/kf)（与生产同一后端实例、同一份知识库；有频率限制，每次调用有成本，请不要压测）  
 **交互案例台：** [chickenboy-jyc.github.io/AIkefu](https://chickenboy-jyc.github.io/AIkefu/)（12 条生产回放 + 4 个三版本排查案例）  
 **源码仓库：** [github.com/chickenboy-jyc/AIkefu](https://github.com/chickenboy-jyc/AIkefu)
