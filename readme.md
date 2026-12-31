@@ -213,6 +213,18 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 
 > 完整发现、根因链路、实测证据与未解决边界见 **[docs/17-entity-admission-and-pending-contract.md](docs/17-entity-admission-and-pending-contract.md)**；新增踩坑见 [docs/13-pitfalls.md](docs/13-pitfalls.md) 第 43–45 条。
 
+## 2026-12-31 多层级商品实体与用途事实：别把“品牌+品类”硬落到 SKU，也别让配件混进候选
+
+`3m树脂能补牙吗` 修完“能”混入商品名后，暴露了三个独立问题：
+
+- **实体边界**：疑问词/谓词不能进商品实体；`3m树脂能补牙吗`、`3M树脂可以补后牙吗`、`3M树脂能不能用于补牙` 都应只留下“3M树脂”。
+- **用途问答只认 SKU**：客户只知道品牌+品类时，原链路只能反问型号。现在用目录结构化字段 `brand_id / brand_name / first_c_id / third_c_id` 识别品牌+品类；新增独立用途事实表 `kf_usage_fact`，按“SKU > 系列（待主数据）> 品牌+类目”、精确 scope、`approved` 审核状态查询。没有审核事实时明确“给不了统一结论 + 说明书为准 + 反问型号”，不自行承诺。
+- **候选污染**：`3m树脂` 反问型号时混入「树脂架【非卖品】」「大块流动树脂分配头」。改为按当前问题需要的商品角色过滤：问补牙材料就排除非卖品/树脂架/分配头/粘接类水门汀；问「分配头怎么使用」则保留配件本身。
+
+生产实测：`3m树脂能补牙吗` 候选只剩可销售树脂、不再出现树脂架/分配头，无已审核品牌事实时给边界+留言卡；`3M P60能补牙吗` 仍落单品答“补牙充填用”；上一轮反问后只回 `P60`/`3M P60` 能绑定回上一轮并落 P60；`分配头怎么使用` 不被误删。用途事实表用事务级测试验证了 pending 不参与、approved 命中、不同 scope 不继承、SKU 优先于品牌级；**没有向生产写未经业务确认的品牌级事实**。自检 **38 PASS / 5 FAIL**（5 条为既有身份热线/注册证指向问题，不是全绿）。
+
+> 完整过程、实测与边界见 **[docs/18-multilevel-usage-facts-and-candidate-role.md](docs/18-multilevel-usage-facts-and-candidate-role.md)**；新增踩坑见 [docs/13-pitfalls.md](docs/13-pitfalls.md) 第 46–48 条。
+
 ## 怎么验
 
 | 想确认什么 | 去哪看 | 怎么验 |
@@ -248,9 +260,10 @@ P468 进一步修掉了影子层自己的四类观察错误：包装格式按字
 | [docs/10-redteam-v1.md](docs/10-redteam-v1.md) | **两次认知突破与红队 V1.0**：12 万条短句为什么不能当知识库、实体消歧五问、50 场景首测 182/250 → 复测 231/250、常见技术问题与设计边界 |
 | [docs/11-shadow-layer.md](docs/11-shadow-layer.md) | **P463–P468 影子层**：LLM 理解 / 业务控制 / 商品事实 / 服务状态分层，为什么影子层自己也会错，以及四项观察正确性修复的验证边界 |
 | [docs/12-regression-gate.md](docs/12-regression-gate.md) | **CX01 回归门禁 v0（已启用，10 条范围）**：R1–R6 / L1–L5 设计；v0 范围 10 case / 47 断言（P383 9 条 + P445 1 条），10/10 PASS、47/47 PASS、证据完整率 100%；12 条故障注入 F01–F12 移至 v1 未实现、不计入 v0 |
-| [docs/13-pitfalls.md](docs/13-pitfalls.md) | **这次踩过的坑**：P383 参数行误判、上下文漂移、故障谎报、门禁被绕过、冻结≠启用、观察期口径、出口打架、只查知识库、暂时解决、知识库都是判断题/微信聊天短语、判定漂移、否定意图缺失/凭空继承旧品牌、数字无选项/无方案无卡、残余文本当商品、pending 污染等 45 条实录 |
+| [docs/13-pitfalls.md](docs/13-pitfalls.md) | **这次踩过的坑**：P383 参数行误判、上下文漂移、故障谎报、门禁被绕过、冻结≠启用、观察期口径、出口打架、只查知识库、暂时解决、知识库都是判断题/微信聊天短语、判定漂移、否定意图缺失/凭空继承旧品牌、数字无选项/无方案无卡、残余文本当商品、pending 污染等 48 条实录 |
 | [docs/16-context-drift-and-exit-gate.md](docs/16-context-drift-and-exit-gate.md) | **上下文漂移与出口门禁**：两批 15 轮乱问暴露的出口覆盖、旧锚点跨话题复活、医保码与商品编码分离，以及最终出口门禁的影子/正式验证与未做边界；**出口门禁 ≠ CX01 回归门禁** |
 | [docs/17-entity-admission-and-pending-contract.md](docs/17-entity-admission-and-pending-contract.md) | **实体正向准入与 pending 结构化**：为什么「不怎么办」会被当商品、pending 怎么被菜单/残片污染，以及怎么从排除法边界改成目录证据与处理器显式契约 |
+| [docs/18-multilevel-usage-facts-and-candidate-role.md](docs/18-multilevel-usage-facts-and-candidate-role.md) | **多层级商品实体与用途事实**：品牌+品类为什么不能硬落到 SKU、用途事实表怎么按精确 scope 和审核状态匹配、候选商品角色怎么过滤 |
 | [docs/01-boundary.md](docs/01-boundary.md) | 边界优先：三态输出、八条优先级、单一决策点 |
 | [docs/02-input-layer.md](docs/02-input-layer.md) | 输入层：客户语汇的三种结构，以及为什么上位词不能建别名 |
 | [docs/03-answer-source.md](docs/03-answer-source.md) | 答案来源：为什么聊天记录不能当知识库 |
