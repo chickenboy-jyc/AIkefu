@@ -2702,3 +2702,24 @@ P444 后台账快照曾停在 32,390 行 / 474 站点 / 336 留痕 / 70.9%；P44
 
 **边界**
 仍没有结构化成分/配方主数据和功能参数主数据；其他成分咨询、具体监护仪功能参数仍不能可靠回答；本次是 RequestPlan/终稿边界治理，不等于全站领域建模完成或业务验收。完整记录见 [docs/19-function-question-capability-and-ingredient-boundary.md](19-function-question-capability-and-ingredient-boundary.md)。
+
+## docs-r23 · 2026-12-31 · 成分条件安全边界 v2：纯问法也拦，未确认商品卡清空；补充可售性边界
+
+**问题**
+- 历史“纯碘甘油有吗”回复“信龙、广东恒健两款都有”并带未核实商品卡；用户反馈这两款实际已无货。
+- 只改文字、仍保留“相关商品卡供对照”，会让未核实/可能不符合条件的商品继续出现在推荐区，属于文字说边界、卡片仍在推荐的一致性风险。
+
+**改法**
+- `request-plan.js` 的终稿成分边界升级为 `detectUnverifiedCompositionQuery`：同时识别“没有/不含某成分的某商品有吗”和“纯某商品有吗/有没有纯某商品”等纯度条件；
+- 统一边界改写：不能确认符合条件 + 档案无结构化成分/配方 + 名称不能作为依据 + 核实前不把未确认商品当符合条件推荐、不展示商品卡 + 详情页/说明书 + 留言卡；
+- 强制清空 `products=[]`、`last_cards=[]`、`last_product=null`；`answer_contract` 记为 `intents:['composition_constraint']`、`status:'covered_by_boundary'`（`kb_hit=ingredient_boundary` / `composition_purity_boundary`）。
+
+**验证（2026-12-31 生产合成请求）**
+- `纯碘甘油有吗` → 0 商品卡 + `composition_purity_boundary` + 留言卡；
+- `没有复合碘的碘甘油有吗` → 0 商品卡 + `ingredient_boundary` + 留言卡；
+- `1-121065-141489有什么功能` 仍正常返回 1 张商品卡 + 功能未登记边界 + 留言卡；
+- `node scripts/kf-selfcheck.js`：**38 PASS / 5 FAIL**，5 条与既有基线一致。
+
+**边界与可售性核实**
+- 生产库核实：信龙碘甘油(106765)、广东恒健碘甘油(125280) 在 `mmm920_catalog` 仍是 `has_stock=1`，但 `stock_sum` 为空、`synced_at=2026-12-05`；`mmm920_product_map.is_not_show=0`、`price_at` 当日仍有刷新（只代表价格映射刷新）；`youbang_spec_price` 未见记录；无生命周期表。现有字段无法证明在售有货，不能凭旧快照承诺。
+- 本次只完成成分条件问法的终稿止血；商品身份→属性核验→当前可售性→统一结果一致性门禁尚未实现，需按 v2 盘点表推进。
